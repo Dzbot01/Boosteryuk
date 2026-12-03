@@ -44,3 +44,20 @@
 | 16:40 | Arah badan (bahu/pinggul menyempit, urutan kedalaman), tangga realistis, rambut shaggy cokelat |
 | 16:45 | Uji: gait_sheet, head_cu, gait_check (slip 0, celah 0) → scene jalan/lari diubah ke kecepatan yang cocok |
 | 16:50 | Render penuh v1.2 → audit → commit & push |
+
+## 2026-12-03 (WIB) — Desain karakter "Semangat Tahun Baru"
+| Jam | Kegiatan |
+|---|---|
+| ±16:15 | Permintaan: desain karakter dengan pose baru dan ekspresi yang menjiwai lagu baru, khususnya bridge "kembang api hanya sesaat…". Lalu: **jangan buat video dulu, desain karakter saja.** |
+| 16:18 | Analisis lagu (librosa): 136 BPM, 187,2 s; energi bridge turun ke 0,29 (02:03) lalu naik ke ±0,71 (02:16). Lirik dipetakan dari SRT. |
+| 16:20 | Riset: 7 prinsip akting Ed Hooks, color script Pixar, model sheet/turnaround |
+| 16:22 | Rig: parameter `wet/press/clench/shine`, 16 preset ekspresi, `fx.tear`, topi pesta, terompet, tangan `one/three/cup/reach/pen`, `kneeUp`. `gait_check` tetap slip 0 / celah 0. |
+| 16:27 | Toolkit adegan `kit.js` + kompositor cahaya `lit()`; 8 key frame bridge 1920×1080 |
+| 16:32 | 4 lembar: model, ekspresi, pose, storyboard + color script. Audit visual → perbaikan framing, glyph "→", kepala/topi terpotong, turnaround. |
+| 16:40 | Canvas Desain (artifact) berisi ringkasan, 4 lembar, dan 8 key frame dengan catatan akting/kamera/cahaya |
+| 16:45 | Dokumen: brief/PRD, riset, audit, ADR-007, model data; commit & push `feat/music-video` |
+
+### Keputusan penting
+- Video untuk lagu ini **ditunda** sampai desain disetujui.
+- Bridge disusun pikiran › emosi › aksi (Ed Hooks). Topi pesta dilepas di bridge sebagai tanda pesta selesai.
+- PNG desain (±5 MB) di-commit karena merupakan deliverable; `bridge_check.png` tidak di-commit.

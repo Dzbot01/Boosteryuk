@@ -22,7 +22,7 @@ const OUTFIT = {
 // ---------- expressions ----------
 // eye: normal|wide|happy|closed|squeeze|star|heart|wink ; lidTop 0..1 ; lidAng (+angry/-sad) ; lidBot ; browY ; browAng (+sad inner up, -angry)
 // mOpen 0..1 ; smile -1..1 ; mW width mult ; blush ; pupil ; eyeS
-const BASE = { eye: 'normal', lidTop: 0.08, lidAng: 0, lidBot: 0, browY: 0, browAng: 0, mOpen: 0, smile: 0.25, mW: 1, blush: 0.3, pupil: 1, eyeS: 1 };
+const BASE = { eye: 'normal', lidTop: 0.08, lidAng: 0, lidBot: 0, browY: 0, browAng: 0, mOpen: 0, smile: 0.25, mW: 1, blush: 0.3, pupil: 1, eyeS: 1, wet: 0, press: 0, clench: 0, shine: null };
 const EXPR = {
   neutral: {},
   calm: { lidTop: 0.2, smile: 0.35 },
@@ -50,12 +50,29 @@ const EXPR = {
   hopeful: { lidTop: 0.05, browY: -8, browAng: 0.3, mOpen: 0.08, smile: 0.35, mW: 0.8, blush: 0.4, pupil: 1.12 },
   sigh: { lidTop: 0.5, lidAng: -0.3, browY: 2, browAng: 0.4, mOpen: 0.3, smile: -0.3, mW: 0.6 },
   oh: { eye: 'wide', lidTop: 0, browY: -12, mOpen: 0.45, smile: 0.1, mW: 0.5, pupil: 0.9 },
+  // --- cinematic set (Semangat Tahun Baru) ---
+  anticipate: { lidTop: 0, browY: -12, browAng: 0.1, mOpen: 0, smile: 0.55, mW: 0.8, press: 0.6, blush: 0.55, pupil: 1.18 },
+  euphoria: { eye: 'happy', browY: -15, mOpen: 1, smile: 1, mW: 1.5, blush: 0.95 },
+  awe: { lidTop: 0, browY: -11, browAng: 0.18, mOpen: 0.3, smile: 0.12, mW: 0.55, pupil: 1.32, blush: 0.35, shine: 'fireworks' },
+  serene: { lidTop: 0.34, lidBot: 0.2, browY: -3, browAng: 0.12, mOpen: 0, smile: 0.55, mW: 0.9, blush: 0.45, pupil: 1.1 },
+  resolve: { lidTop: 0.28, lidAng: 0.3, browY: 5, browAng: -0.5, mOpen: 0, smile: -0.05, mW: 0.75, press: 1, pupil: 1.05 },
+  shyProud: { lidTop: 0.24, lidBot: 0.22, browY: -4, browAng: 0.28, mOpen: 0, smile: 0.7, mW: 0.85, blush: 1, pupil: 1.08 },
+  tired: { lidTop: 0.52, lidAng: -0.15, browY: 3, browAng: 0.32, mOpen: 0.28, smile: -0.2, mW: 0.7, blush: 0.15, pupil: 0.95 },
+  anxious: { lidTop: 0.04, browY: -8, browAng: 0.58, mOpen: 0.12, smile: -0.45, mW: 0.6, pupil: 0.8, press: 0.4 },
+  realize: { eye: 'wide', browY: -14, browAng: 0.1, mOpen: 0.2, smile: 0, mW: 0.5, pupil: 0.95 },
+  wistful: { lidTop: 0.34, lidAng: -0.3, browY: -2, browAng: 0.55, mOpen: 0.04, smile: 0.22, mW: 0.8, pupil: 1.22, wet: 0.65, blush: 0.35 },
+  melancholy: { lidTop: 0.46, lidAng: -0.4, browY: 3, browAng: 0.62, mOpen: 0, smile: -0.4, mW: 0.7, pupil: 1.15, wet: 0.55, blush: 0.2 },
+  tearSmile: { lidTop: 0.36, lidAng: -0.35, lidBot: 0.22, browY: -1, browAng: 0.68, mOpen: 0, smile: 0.45, mW: 0.95, press: 0.7, wet: 1, pupil: 1.22, blush: 0.6 },
+  sincere: { lidTop: 0.2, browY: -2, browAng: 0.24, mOpen: 0, smile: 0.4, mW: 0.8, pupil: 1.16, blush: 0.42, wet: 0.3, shine: 'warm' },
+  urgent: { lidTop: 0, browY: -10, browAng: 0.45, mOpen: 0.35, smile: -0.3, mW: 0.6, pupil: 0.72 },
+  fiery: { lidTop: 0.3, lidAng: 0.45, browY: 6, browAng: -0.62, mOpen: 0, smile: 0.1, mW: 1.0, clench: 1, pupil: 1.0, shine: 'fire' },
+  grateful: { eye: 'happy', browY: -4, browAng: 0.36, mOpen: 0.22, smile: 0.9, mW: 1.0, blush: 0.75 },
 };
-const NUMS = ['lidTop', 'lidAng', 'lidBot', 'browY', 'browAng', 'mOpen', 'smile', 'mW', 'blush', 'pupil', 'eyeS'];
+const NUMS = ['lidTop', 'lidAng', 'lidBot', 'browY', 'browAng', 'mOpen', 'smile', 'mW', 'blush', 'pupil', 'eyeS', 'wet', 'press', 'clench'];
 function exprVals(expr) {
   if (Array.isArray(expr)) { // [a, b, k]
     const a = exprVals(expr[0]), b = exprVals(expr[1]), k = clamp(expr[2]);
-    const r = {}; for (const n of NUMS) r[n] = lerp(a[n], b[n], k); r.eye = k < 0.5 ? a.eye : b.eye; return r;
+    const r = {}; for (const n of NUMS) r[n] = lerp(a[n], b[n], k); r.eye = k < 0.5 ? a.eye : b.eye; r.shine = k < 0.5 ? a.shine : b.shine; return r;
   }
   if (typeof expr === 'object') return Object.assign({}, BASE, expr);
   return Object.assign({}, BASE, EXPR[expr] || {});
@@ -161,6 +178,8 @@ function geo(p) {
     let t2, z;
     if (p.mic === k) { // hand below/beside the mouth, mic aimed between lower lip and chin
       t2 = { x: mouth.x + side * 30, y: mouth.y + 66 }; z = 46;
+    } else if (p.horn === k) { // party horn: lips on the mouthpiece, hand holds the tube
+      t2 = { x: mouth.x + side * 46, y: mouth.y + 20 }; z = 52;
     } else {
       const a = rot(arm.x, arm.y, p.lean * 0.6); t2 = { x: sh.x + a.x, y: sh.y + a.y };
       z = arm.z !== undefined ? arm.z : autoZ(t2.x, t2.y);
@@ -176,7 +195,7 @@ function geo(p) {
     const zh = -side * 24 * st;
     const f = Math.abs(st) > 0.18 ? Math.sign(st) : side; // toes point where the body faces (slight toe-out in front view)
     const fp = footPose({ x: leg.x, y: leg.y }, leg.pitch || 0, f, w);
-    const pole = rotY({ x: side * 0.35, y: 0, z: 1 }, th);
+    const pole = rotY({ x: side * 0.35, y: -(leg.kneeUp || 0), z: 1 }, th);
     const r = ik3({ x: hp.x, y: hp.y, z: zh }, { x: fp.ankle.x, y: fp.ankle.y, z: leg.z !== undefined ? leg.z : zh }, L_THIGH, L_SHIN, pole);
     legs[k] = { S: hp, E: r.E, H: r.H, z: zh, a: fp.a, pts: fp.pts, gap: Math.hypot(r.H.x - fp.ankle.x, r.H.y - fp.ankle.y) };
   }
@@ -198,6 +217,18 @@ function joint(ctx, A, B, C, w, col, cuff, cap = 'round') {
   return Math.atan2(C.y - B.y, C.x - B.x);
 }
 // Handheld mic held mid-handle, grille 2-8 cm from the mouth, aimed between lower lip and chin.
+function drawHorn(ctx, mouth, side, t, blow) { // paper new-year horn (terompet tahun baru)
+  ctx.save(); ctx.translate(mouth.x + side * 4, mouth.y + 2); ctx.rotate(side > 0 ? 0.32 : Math.PI - 0.32); ctx.scale(1, side > 0 ? 1 : -1);
+  const L = 120;
+  ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(L, -24); ctx.quadraticCurveTo(L + 8, 0, L, 24); ctx.lineTo(0, 5); ctx.closePath(); fs(ctx, '#ef4444', OUT, 4.5);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(L, -24); ctx.quadraticCurveTo(L + 8, 0, L, 24); ctx.lineTo(0, 5); ctx.closePath(); ctx.clip();
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fde047' : '#ffffff'; ctx.fillRect(14 + i * 19, -30, 7, 60); }
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(L, -24); ctx.quadraticCurveTo(L + 8, 0, L, 24); ctx.lineTo(0, 5); ctx.closePath(); fs(ctx, null, OUT, 4.5);
+  for (let i = 0; i < 9; i++) { const yy = -22 + i * 5.5, wv = Math.sin(t * 30 + i) * 4 * blow; line(ctx, L + 2, yy, L + 16 + wv, yy * 1.25, i % 2 ? '#fde047' : '#22d3ee', 3); }
+  if (blow > 0.2) for (let i = 0; i < 3; i++) { const ph = (t * 2 + i / 3) % 1; ctx.globalAlpha = (1 - ph) * blow; ctx.beginPath(); ctx.arc(L + 6, 0, 30 + ph * 50, -0.6, 0.6); fs(ctx, null, '#ffffff', 3); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
 function drawMic(ctx, H, mouth, side) {
   const target = { x: mouth.x + side * 8, y: mouth.y + 16 };
   let dx = target.x - H.x, dy = target.y - H.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
@@ -246,6 +277,18 @@ function hand(ctx, x, y, ang, type, cast, side) {
       L.push({ c: 1, x: 2, y: 0, r: 14 }, { l: 1, x1: 8, y1: -4, x2: 30, y2: -12, w: 8 }, { l: 1, x1: 8, y1: 2, x2: 30, y2: 8, w: 8 }); break;
     case 'ok':
       L.push({ c: 1, x: 2, y: 0, r: 14 }, { l: 1, x1: 8, y1: 6, x2: 26, y2: 12, w: 7 }, { l: 1, x1: 8, y1: 0, x2: 28, y2: 2, w: 7 }, { l: 1, x1: 8, y1: -6, x2: 26, y2: -10, w: 7 }); break;
+    case 'one':
+      L.push({ c: 1, x: 2, y: 0, r: 14 }, { l: 1, x1: 8, y1: -2, x2: 32, y2: -4, w: 9 }); break;
+    case 'three':
+      L.push({ c: 1, x: 2, y: 0, r: 14 }, { l: 1, x1: 8, y1: -7, x2: 30, y2: -14, w: 8 }, { l: 1, x1: 9, y1: -1, x2: 33, y2: -2, w: 8 }, { l: 1, x1: 8, y1: 5, x2: 30, y2: 10, w: 8 }); break;
+    case 'cup': // palm up, fingers curled toward screen-up (two cups make a bowl)
+      L.push({ c: 1, x: 2, y: 0, r: 15 }); for (const o of [-7, 0, 7]) L.push({ l: 1, x1: 6 + o * 0.3, y1: o, x2: 6 + o * 0.3 + ux * 16, y2: o + uy * 16, w: 8 }); break;
+    case 'reach':
+      L.push({ c: 1, x: 4, y: 0, r: 15 });
+      for (const a of [-0.95, -0.35, 0.2, 0.75]) L.push({ l: 1, x1: 10, y1: a * 10, x2: 10 + Math.cos(a) * 21, y2: a * 10 + Math.sin(a) * 21, w: 8 });
+      { const th2 = side < 0 ? -1.55 : 1.55; L.push({ l: 1, x1: 2, y1: 0, x2: 2 + Math.cos(th2) * 21, y2: Math.sin(th2) * 21, w: 9 }); } break;
+    case 'pen':
+      L.push({ c: 1, x: 4, y: 0, r: 15 }); break;
     default: { // open
       L.push({ c: 1, x: 4, y: 0, r: 15 });
       for (const a of [-0.55, -0.18, 0.18, 0.55]) L.push({ l: 1, x1: 10, y1: a * 10, x2: 10 + Math.cos(a) * 15, y2: a * 10 + Math.sin(a) * 15, w: 8 });
@@ -257,7 +300,8 @@ function hand(ctx, x, y, ang, type, cast, side) {
     if (s.c) { circ(ctx, s.x, s.y, s.r); if (!pass) { ctx.strokeStyle = OUT; ctx.lineWidth = lw * 2; ctx.stroke(); } else { ctx.fillStyle = sk; ctx.fill(); } }
     else { ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.lineCap = 'round'; ctx.strokeStyle = pass ? sk : OUT; ctx.lineWidth = pass ? s.w : s.w + lw * 2; ctx.stroke(); }
   }
-  if (type === 'fist' || type === 'hold') { ctx.beginPath(); ctx.arc(8, 0, 8, -1.2, 1.2); ctx.strokeStyle = rgba(cast.skinD, 0.9); ctx.lineWidth = 3; ctx.stroke(); }
+  if (type === 'pen') { ctx.save(); ctx.rotate(0.9); rr(ctx, -6, -4, 46, 8, 3); fs(ctx, '#1e293b', OUT, 2.5); rr(ctx, 30, -4, 10, 8, 2); fs(ctx, P.cyan, OUT, 2); ctx.restore(); }
+  if (type === 'fist' || type === 'hold' || type === 'pen') { ctx.beginPath(); ctx.arc(8, 0, 8, -1.2, 1.2); ctx.strokeStyle = rgba(cast.skinD, 0.9); ctx.lineWidth = 3; ctx.stroke(); }
   ctx.restore();
 }
 
@@ -445,7 +489,16 @@ function eye(ctx, x, y, side, f, E, look, blinkK, cast, t) {
     const pr = 11.5 * E.pupil * (wide ? 0.7 : 1);
     const px = clamp(look[0], -1, 1) * erx * 0.42, py = clamp(look[1], -1, 1) * ery * 0.4;
     circ(ctx, px, py + 1, pr); fs(ctx, cast.iris); circ(ctx, px, py + 1, pr * 0.55); fs(ctx, '#0b0705');
-    circ(ctx, px - pr * 0.38, py - pr * 0.4, pr * 0.36); fs(ctx, '#fff'); circ(ctx, px + pr * 0.35, py + pr * 0.42, pr * 0.16); fs(ctx, '#fff');
+    circ(ctx, px - pr * 0.38, py - pr * 0.4, pr * 0.36 * (1 + E.wet * 0.25)); fs(ctx, '#fff'); circ(ctx, px + pr * 0.35, py + pr * 0.42, pr * 0.16 * (1 + E.wet * 0.8)); fs(ctx, '#fff');
+    if (E.shine === 'fireworks') { // reflected bursts in the iris
+      [['#ff5fa2', -0.15, 0.35], ['#ffd54a', 0.42, -0.05], ['#5fe3ff', 0.05, 0.55]].forEach(([c, ox, oy], i) => { const cx2 = px + ox * pr, cy2 = py + oy * pr; for (let k = 0; k < 6; k++) { const a = k * 1.047 + i; line(ctx, cx2 + Math.cos(a) * 1.5, cy2 + Math.sin(a) * 1.5, cx2 + Math.cos(a) * 4.2, cy2 + Math.sin(a) * 4.2, c, 1.6); } });
+    } else if (E.shine === 'fire') { // determined fire glint
+      ctx.beginPath(); ctx.moveTo(px + pr * 0.2, py + pr * 0.75); ctx.quadraticCurveTo(px + pr * 0.75, py + pr * 0.2, px + pr * 0.35, py - pr * 0.45); ctx.quadraticCurveTo(px + pr * 0.15, py + pr * 0.1, px + pr * 0.2, py + pr * 0.75); fs(ctx, rgba('#ff9a3c', 0.95)); circ(ctx, px + pr * 0.38, py + pr * 0.25, pr * 0.12); fs(ctx, '#fff3b0');
+    } else if (E.shine === 'warm') { ctx.beginPath(); ctx.arc(px, py + 1, pr * 0.78, 0.5, 2.4); fs(ctx, null, rgba('#ffc46b', 0.85), 2.4); }
+    if (E.wet > 0.05) { // glistening: water line along the lower lid + soft sheen
+      ctx.beginPath(); ctx.ellipse(0, ery * 0.62, erx * 0.82, ery * 0.22, 0, Math.PI * 0.05, Math.PI * 0.95); fs(ctx, null, rgba('#e0f6ff', 0.85 * E.wet), 3.2);
+      ell(ctx, px + pr * 0.05, py + pr * 0.15, pr * 0.95, pr * 0.95); fs(ctx, rgba('#bfe9ff', 0.16 * E.wet));
+    }
     // lids
     const lt = Math.max(wide ? 0 : E.lidTop, blinkK);
     if (lt > 0.01) {
@@ -470,8 +523,17 @@ function mouth(ctx, x, y, f, E) {
   const w = 21 * E.mW * (0.5 + 0.5 * f); const open = E.mOpen, sm = E.smile;
   const cy = -sm * 8;
   ctx.save(); ctx.translate(x, y);
-  if (open < 0.06) {
-    ctx.beginPath(); ctx.moveTo(-w, cy); ctx.quadraticCurveTo(0, 2 * (sm * 6) - cy, w, cy); fs(ctx, null, OUT, 5.5);
+  if (E.clench > 0.3) { // gritted teeth: determination
+    const cw = w * 1.05, ch = 9 + 8 * E.clench;
+    rr(ctx, -cw, -ch / 2 + cy * 0.3, cw * 2, ch, ch / 2); fs(ctx, '#ffffff', OUT, 5);
+    line(ctx, -cw + 4, cy * 0.3, cw - 4, cy * 0.3, rgba(OUT, 0.6), 2.5);
+    for (const tx of [-cw * 0.45, 0, cw * 0.45]) line(ctx, tx, -ch / 2 + cy * 0.3 + 2, tx, ch / 2 + cy * 0.3 - 2, rgba(OUT, 0.35), 2);
+  } else if (open < 0.06) {
+    ctx.beginPath(); ctx.moveTo(-w, cy); ctx.quadraticCurveTo(0, 2 * (sm * 6) - cy, w, cy); fs(ctx, null, OUT, 5.5 + E.press * 1.5);
+    if (E.press > 0.2) { // pressed lips: small tension marks + lower-lip bulge
+      ctx.beginPath(); ctx.moveTo(-w * 0.35, cy + 7 + sm * 2); ctx.quadraticCurveTo(0, cy + 12 + sm * 3, w * 0.35, cy + 7 + sm * 2); fs(ctx, null, rgba(OUT, 0.45 * E.press), 2.5);
+      line(ctx, -w - 3, cy - 3, -w - 1, cy + 4, rgba(OUT, 0.6 * E.press), 2.5); line(ctx, w + 3, cy - 3, w + 1, cy + 4, rgba(OUT, 0.6 * E.press), 2.5);
+    }
     if (sm > 0.5) { line(ctx, -w - 2, cy - 4, -w + 1, cy + 2, OUT, 3); line(ctx, w + 2, cy - 4, w - 1, cy + 2, OUT, 3); }
   } else {
     const mTop = -open * (3 + 10 * Math.max(0, -sm));
@@ -531,6 +593,19 @@ function drawHead(ctx, p, cast, swing) {
     ctx.beginPath(); ctx.moveTo(cx + back * 70, -44); ctx.quadraticCurveTo(cx + back * 128, -40, cx + back * 126, -24); ctx.lineTo(cx + back * 72, -32); ctx.closePath(); fs(ctx, '#0e7490', OUT, 5);
     line(ctx, cx - 90, -42, cx + 90, -42, OUT, 4); circ(ctx, cx, -110, 7); fs(ctx, '#0e7490', OUT, 3);
   }
+  if (acc.partyHat) { // cone hat, tilted with the head swing
+    const cx = -Math.sin(th) * 6 + 18, tilt = 0.28 + swing * 0.2;
+    ctx.save(); ctx.translate(cx, -92); ctx.rotate(tilt);
+    ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(0, -118); ctx.lineTo(40, 0); ctx.quadraticCurveTo(0, 12, -40, 0); ctx.closePath(); fs(ctx, typeof acc.partyHat === 'string' ? acc.partyHat : P.cyan5, OUT, 5);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(0, -118); ctx.lineTo(40, 0); ctx.quadraticCurveTo(0, 12, -40, 0); ctx.closePath(); ctx.clip();
+    for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(0, -18 - i * 24); ctx.rotate(-0.35); ctx.fillStyle = i % 2 ? '#fde047' : '#ffffff'; ctx.fillRect(-60, -5, 120, 9); ctx.restore(); }
+    for (let i = 0; i < 6; i++) { circ(ctx, -26 + i * 11, -8 - (i % 2) * 30 - 20, 3); fs(ctx, '#f472b6'); }
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(0, -118); ctx.lineTo(40, 0); ctx.quadraticCurveTo(0, 12, -40, 0); ctx.closePath(); fs(ctx, null, OUT, 5);
+    for (let i = 0; i < 8; i++) { const a = i * 0.785 + swing; ell(ctx, Math.cos(a) * 9, -122 + Math.sin(a) * 9, 9, 6, a); fs(ctx, i % 2 ? '#fde047' : '#f472b6', OUT, 2.5); }
+    circ(ctx, 0, -122, 8); fs(ctx, '#fff7cc', OUT, 2.5);
+    ctx.restore();
+  }
   if (acc.headset) {
     ctx.beginPath(); ctx.ellipse(0, -10, 100, 104, 0, Math.PI * 1.05, Math.PI * 1.95); fs(ctx, null, OUT, 14); ctx.beginPath(); ctx.ellipse(0, -10, 100, 104, 0, Math.PI * 1.05, Math.PI * 1.95); fs(ctx, null, '#334155', 8);
     for (const side of [-1, 1]) { const ex = 92 * Math.sin(side * 1.4 + th); if (fz(side * 1.4) > -0.4) { rr(ctx, ex - 14, -10, 28, 40, 10); fs(ctx, '#1e293b', OUT, 4); rr(ctx, ex - 6, -2, 12, 24, 5); fs(ctx, P.cyan); } }
@@ -549,6 +624,14 @@ function drawHead(ctx, p, cast, swing) {
       ctx.beginPath(); ctx.moveTo(ex - 6, 28); ctx.quadraticCurveTo(ex + side * 4 + Math.sin(t * 9) * 3, 60, ex + side * 2, 92); ctx.lineTo(ex + side * 2 + 12, 92); ctx.quadraticCurveTo(ex + side * 8 + 8, 60, ex + 8, 28); ctx.closePath();
       fs(ctx, rgba('#7dd3fc', 0.85 * a), rgba('#38bdf8', a), 3);
       for (let k = 0; k < 3; k++) { const ph = (t * 1.6 + k / 3 + (side > 0 ? 0.5 : 0)) % 1; ell(ctx, ex + side * 8 + side * ph * 30, 96 + ph * 70, 5, 7); fs(ctx, rgba('#7dd3fc', a * (1 - ph))); }
+    }
+  }
+  if (fx2.tear !== undefined && fx2.tear !== null && fx2.tear !== false) { // one tear: wells on the lid, then runs down the cheek
+    const k = typeof fx2.tear === 'number' ? fx2.tear : 0.6, side = fx2.tearSide || 1, phi = side * 0.42, z = fz(phi);
+    if (z > 0.1) {
+      const ex = fx(phi) + side * 6, y0 = 26;
+      if (k > 0.25) { const yy = y0 + (k - 0.25) / 0.75 * 70; ctx.beginPath(); ctx.moveTo(ex, y0); ctx.quadraticCurveTo(ex + side * 5, (y0 + yy) / 2, ex + side * 3, yy); fs(ctx, null, rgba('#d8f3ff', 0.75), 3.5); ctx.save(); ctx.translate(ex + side * 3, yy + 4); ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(7, 3, 0, 7); ctx.quadraticCurveTo(-7, 3, 0, -9); fs(ctx, rgba('#aee6ff', 0.95), '#38bdf8', 2); circ(ctx, -1.5, 1, 1.8); fs(ctx, '#fff'); ctx.restore(); }
+      else { const r = 3 + k * 16; ell(ctx, ex, y0, r, r * 0.7); fs(ctx, rgba('#bfeaff', 0.9), '#38bdf8', 1.5); }
     }
   }
   if (fx2.sweat) { const ph = (t * 0.8) % 1; ctx.save(); ctx.translate(fx(1.0) + 14, -36 + ph * 26); ctx.globalAlpha = fx2.sweat * (1 - ph * 0.6); ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(12, 4, 0, 10); ctx.quadraticCurveTo(-12, 4, 0, -16); fs(ctx, '#bae6fd', '#38bdf8', 3.5); ctx.restore(); }
@@ -591,6 +674,7 @@ function drawChar(ctx, pose, prevPose) {
     const prop = p.hold[k];
     if (prop) prop(ctx, hp.x, hp.y, ang, p);
     if (p.mic === k) drawMic(ctx, hp, g.mouth, side);
+    if (p.horn === k) drawHorn(ctx, g.mouth, side, p.t, p.hornBlow !== undefined ? p.hornBlow : 1);
     hand(ctx, hp.x, hp.y, arm.handRot !== undefined ? arm.handRot : ang, p.mic === k ? 'fist' : arm.hand, cast, side * p.flip);
     if (p.hold[k + 'front']) p.hold[k + 'front'](ctx, hp.x, hp.y, ang, p);
   };

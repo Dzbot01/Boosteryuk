@@ -1,0 +1,39 @@
+# Riset & Referensi — Desain Karakter "Semangat Tahun Baru"
+
+## 1. Data primer: analisis lagu
+Analisis memakai librosa (`analysis/beats.json`).
+
+| Ukuran | Nilai | Dampak ke desain |
+|---|---|---|
+| Durasi | 187,2 s (3:07) | — |
+| Tempo | 136 BPM (413 beat) | Pose kunci jatuh di ketukan; jeda 1 ketukan sebelum aksi di P7 |
+| Energi bridge | turun ke **0,29** di 123 s (02:03), naik ke **±0,71** di 136 s (02:16) | Bridge dimulai tenang dan introspektif (P1–P5), lalu menanjak ke aksi (P6–P8). Ini cocok dengan lirik dan dengan pola pikiran › emosi › aksi. |
+| Lirik bridge (SRT #27–29) | 02:01,96–02:14,66 | Rentang waktu 8 panel storyboard |
+
+## 2. Referensi → keputusan
+| Referensi | Inti | Diterapkan sebagai |
+|---|---|---|
+| Ed Hooks, *Acting for Animators* (7 prinsip) | "Thinking tends to lead to conclusions, and emotion tends to lead to action"; "We humans empathize only with emotion"; "Acting is doing; acting is also reacting" | Bridge dibagi tiga babak: pikiran (P1–P3), emosi (P4–P5), aksi (P6–P8). Setiap panel punya *action* yang bisa dimainkan (menengadah, menangkup, berlari), bukan pose statis. P6 adalah *reaksi* terhadap jam. |
+| Pixar color script (MoMA, *Pixar: 20 Years of Animation*) | Color script memetakan nada emosi tiap sekuens dengan warna abstrak dan menjadi rujukan saat membuat shot | Strip color script 8 ketukan di lembar storyboard dan halaman ringkasan; setiap key frame mengikuti warnanya |
+| TED Ideas, *How color helps a movie tell its story* | Warna menuntun penonton merasakan emosi adegan | Emas dipakai sebagai warna "kepercayaan" (P5); biru untuk kehilangan (P3–P4); cyan untuk waktu dan tekanan (P6) |
+| Clip Studio, *Model Sheets for Character Designers*; Wikipedia *Model sheet*; Binus DKV, *Character Turnarounds* | Model sheet = turnaround beberapa sudut + proporsi + ekspresi + pose, agar karakter konsisten antar-animator | Lembar 01 (turnaround 4 sudut + garis proporsi + palet + aturan), lembar 02 (ekspresi), lembar 03 (pose + siluet) |
+| Praktik storyboard (label shot WIDE/MCU/ECU, dutch angle, letterbox) | Ukuran shot mengatur jarak emosional | MCU untuk emosi (P2, P4), ECU letterbox untuk keputusan (P7), dutch angle untuk urgensi (P8) |
+
+## 3. Benchmark internal
+Ekspresi v1.2 (25+ preset) sudah cukup untuk komedi dan iklan, tetapi kurang untuk drama. Celah yang ditemukan:
+- belum ada mata **berkaca** (`wet`), padahal "rindu manis-getir" butuh itu;
+- belum ada **bibir terkatup menahan** (`press`) untuk menahan haru;
+- belum ada **gigi terkatup** (`clench`) untuk tekad membara;
+- belum ada **pantulan cahaya di mata** (`shine`: kembang api, api, hangat);
+- belum ada **satu tetes air mata** yang bergerak (`fx.tear`; preset `cry` adalah tangis penuh).
+
+Semua celah ini ditambahkan sebagai parameter baru (ADR-007).
+
+## Sumber
+- [Principles of Acting for Animators and Actors (Acting Coach Scotland)](https://www.actingcoachscotland.co.uk/blog/principles-acting-animators-and-actors)
+- [Acting for Animators, Ed Hooks (Routledge)](https://www.routledge.com/Acting-for-Animators/Hooks/p/book/9781003289753)
+- [Pixar: 20 Years of Animation, color scripts (MoMA audio)](https://www.moma.org/audio/playlist/192/2575)
+- [How color helps a movie tell its story (TED Ideas)](https://www.ted.com/ideas/how-color-helps-a-movie-tell-its-story/)
+- [Model Sheets for Character Designers (Clip Studio)](https://www.clipstudio.net/how-to-draw/archives/164740)
+- [Model sheet (Wikipedia)](https://en.wikipedia.org/wiki/Model_sheet)
+- [Character Turnarounds: Understanding Form in 2D Space (Binus DKV)](https://binus.ac.id/bandung/dkv/2025/11/04/character-turnarounds-understanding-form-in-2d-space/)

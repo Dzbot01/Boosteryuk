@@ -1,0 +1,37 @@
+# Audit QA — Desain Karakter "Semangat Tahun Baru" (3 Des 2026)
+
+## 1. Uji regresi rig
+`node tests/gait_check.js` setelah patch `src/character.js`:
+
+| Gait | Slip / frame (120 Hz) | Celah jangkauan kaki | Pinggul turun maks |
+|---|---|---|---|
+| walk | 0,000 px | 0,00 | 15,8 |
+| walk-calm | 0,000 px | 0,00 | 13,5 |
+| run | 0,000 px | 0,00 | 15,6 |
+
+Hasil identik dengan v1.2. Parameter baru default 0 atau `null`, sehingga 77 shot video v1.2 tidak berubah.
+
+## 2. Audit visual (setiap lembar dibuka dan diperiksa pada 1920 px)
+| Temuan | Perbaikan |
+|---|---|
+| Panel MCU/MS di storyboard tampil seluruh badan, jadi tidak sesuai label shot | Skala karakter: MCU 3,0, MS 2,5, WIDE 1,35–1,6 |
+| P6: kerumunan menutupi tokoh utama | Kerumunan dipotong ke sisi kiri/kanan, karakter di tengah |
+| P1: karakter terbaca berdiri, bukan duduk di tepi atap | Kaki menjuntai: `leg.kneeUp 0.9`, target kaki diturunkan |
+| Cahaya berwarna (`source-atop`) membuat garis luar cokelat dan kontras turun | Kompositor `lit()` baru: cahaya di layer terpisah, di-mask, dicampur `soft-light` + 18% `screen` (ADR-007) |
+| Glyph "→" tidak ada di Plus Jakarta Sans (tampil "≡") | Diganti ">" |
+| Lembar ekspresi: topi pesta terpotong di tepi atas sel | Skala bust 0,72, atau 0,6 bila memakai topi; pusat kepala disesuaikan |
+| Lembar pose: kepala terpotong | Skala 0,56; lengan tiga-jari dinaikkan |
+| Model sheet: figur turnaround bertumpuk; tampak "samping" terbaca ¾ | Skala 1,12, jarak 245; `turn` samping = 1,5 (diuji 1,25/1,5/1,75/1,95) |
+| Label properti menimpa gambar | Properti diperkecil dan label digeser |
+
+## 3. Daftar periksa akhir
+- [x] 16 ekspresi: semua kepala dan topi utuh, emosi terbaca pada ukuran thumbnail (sel ±210 px).
+- [x] 12 pose: siluet terbaca di kotak cek.
+- [x] 8 key frame: framing sesuai label, cahaya mengikuti color script.
+- [x] Konsistensi: rambut, hoodie, dan proporsi sama dengan v1.2; topi pesta hilang sejak P4.
+- [x] Teks: tidak ada glyph hilang; lirik sesuai SRT.
+- [x] Tidak ada video yang dirender (sesuai permintaan).
+
+## 4. Keterbatasan yang diketahui
+- Key frame adalah still, jadi timing gerak antar-pose belum diuji. Itu akan diuji saat tahap animasi.
+- `shine: 'fireworks'` memakai warna tetap (pink/emas/cyan), belum disinkronkan dengan warna ledakan di latar.

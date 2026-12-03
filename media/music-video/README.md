@@ -33,10 +33,17 @@ Preview frame: `node src/preview.js 12.5 70.2` atau contact sheet `node src/prev
 | `assets/logo/` | Logo resmi Boosteryuk (PNG transparan) |
 | `analysis/` | Analisis audio (librosa) |
 | `docs/` | PRD, ADR, ERD/model data, storyboard, riset, audit |
+| `design/tahun-baru/` | Desain karakter lagu "Semangat Tahun Baru": model sheet, 16 ekspresi, 12 pose, storyboard + 8 key frame bridge |
 | `WORKLOG.md` | Catatan kerja |
 
 ## Dokumen
 [PRD](docs/PRD.md) · [ADR](docs/ADR.md) · [Model data/ERD](docs/DATA-MODEL.md) · [Storyboard](docs/STORYBOARD.md) · [Riset](docs/RESEARCH.md) · [Audit QA](docs/AUDIT.md)
+
+## Desain karakter — "Semangat Tahun Baru" (Des 2026)
+Praproduksi lagu kedua (desain saja, belum video). Lihat [design/tahun-baru](design/tahun-baru/README.md) · [Brief](design/tahun-baru/docs/BRIEF.md) · [ADR-007](docs/ADR.md#adr-007--ekspresi-sinematik--kompositor-cahaya-desain-tahun-baru).
+
+![Lembar ekspresi Semangat Tahun Baru](design/tahun-baru/out/02_expression_sheet.png)
+![Storyboard bridge](design/tahun-baru/out/04_storyboard_bridge.png)
 
 ## Cuplikan
 ![Ekspresi karakter](docs/img/character_expressions.jpg)

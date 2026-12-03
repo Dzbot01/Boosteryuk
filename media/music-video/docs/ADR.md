@@ -96,3 +96,29 @@
    - helai samping menutup bagian atas telinga;
    - pita kilau bersudut, sisi bawah lebih gelap;
    - alis cokelat tua di atas poni.
+
+## ADR-007 — Ekspresi sinematik + kompositor cahaya (desain tahun baru)
+**Status:** Diterima · 3 Des 2026
+
+**Konteks.** Lagu baru "Semangat Tahun Baru" meminta ekspresi yang "menjiwai" seperti film pendek, terutama di bridge 02:01–02:15. Preset v1.2 cukup untuk komedi dan iklan, tetapi tidak punya mata berkaca, bibir menahan haru, gigi terkatup, pantulan cahaya di mata, atau satu tetes air mata. Adegan malam berwarna juga butuh pencahayaan karakter. Pengguna meminta **desain saja**, tanpa video.
+
+**Keputusan.**
+1. **Parameter ekspresi baru** di `EXPRESSION` (semuanya bisa di-blend, default netral):
+   - `wet` 0–1: garis air dan kilau tambahan di mata;
+   - `press` 0–1: bibir terkatup menahan, dengan garis tegang di sudut;
+   - `clench` 0–1: gigi terkatup;
+   - `shine` `'fireworks'|'fire'|'warm'|null`: pantulan cahaya berwarna di pupil.
+2. **16 preset baru**: `anticipate, euphoria, awe, serene, resolve, shyProud, tired, anxious, realize, wistful, melancholy, tearSmile, sincere, urgent, fiery, grateful` (total 42 preset).
+3. **Efek dan aksesori**: `fx.tear` (progres 0–1, satu tetes yang turun), `acc.partyHat`, `pose.horn` (terompet ke mulut), tangan `one|three|cup|reach|pen`, `leg.kneeUp` untuk duduk dengan kaki menjuntai.
+4. **Kompositor cahaya `lit()`** (`design/tahun-baru/src/kit.js`). Karakter digambar ke layer sendiri, lalu cahaya (radial/linear/fill) dilukis ke layer kedua yang di-mask (`destination-in`) dengan alfa karakter. Hasilnya dicampur `soft-light`, ditambah 18% `screen` untuk glow. Garis luar tetap gelap.
+5. **Proyek desain terpisah** di `design/tahun-baru/` yang memakai ulang modul root (rig, brand, latar). Proyek ini tidak menyentuh timeline video v1.2.
+
+**Alternatif yang ditolak.**
+- `source-atop` langsung di atas karakter: garis luar ikut berwarna, kontras turun (terlihat di audit).
+- Menggambar wajah khusus per panel: tidak bisa dipakai ulang saat produksi animasi.
+- Langsung membuat video: pengguna menunda video sampai desain disetujui.
+
+**Konsekuensi.**
+- (+) Preset dan parameter langsung bisa dipakai di timeline video berikutnya.
+- (+) Video v1.2 tidak berubah: regresi `gait_check` tetap slip 0 / celah 0.
+- (−) `lit()` butuh dua layer offscreen per karakter, sehingga render lebih berat. Ini tidak masalah untuk still; untuk video perlu cache layer per frame.

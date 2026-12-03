@@ -19,13 +19,33 @@ erDiagram
     SHOT { int idx PK string name float at "waktu rencana" float start "di-snap ke beat" float end int f0 int f1 string trans "cut|zoom" fn draw "(ctx, lt, T, dur)" }
     BEAT_MAP { float tempo "161.5" float[] beats "614" int downbeat_phase float[] rms30 float[] voc30 }
     SUBTITLE_CUE { float start float end string text "maks 2 baris" }
-    ACTOR_POSE { float x float y float s int flip float turn "-1..1" float lean float crouch float jump float squash float headTilt string mic "R|L (opsional)" obj look obj fx obj acc obj hold }
-    LIMB_TARGET { string limb "armL|armR|legL|legR" float x float y float z "kedalaman (opsional, auto)" float pitch "kaki: + jari naik / - tumit naik" float elbowOut "opsional" string hand "open|fist|point|thumb|peace|ok|hold" }
+    ACTOR_POSE { float x float y float s int flip float turn "-1..1" float lean float crouch float jump float squash float headTilt string mic "R|L (opsional)" string horn "R|L terompet (opsional)" obj look obj fx "sweat|tear(0-1)|..." obj acc "partyHat|..." obj hold }
+    LIMB_TARGET { string limb "armL|armR|legL|legR" float x float y float z "kedalaman (opsional, auto)" float pitch "kaki: + jari naik / - tumit naik" float elbowOut "opsional" float kneeUp "kaki: lutut ke depan (duduk)" string hand "open|fist|point|thumb|peace|ok|hold|one|three|cup|reach|pen" }
     CAST { string id PK "main|sari|budi|maya" string skin string hair string style "shaggy(main)|long|buzz|bun" }
     OUTFIT { string id PK "hoodie|pajama|pink|orange|purple|green" string top string pants string shoe }
-    EXPRESSION { string id PK string eye "normal|wide|happy|closed|squeeze|star|heart|wink" float lidTop float lidAng float browY float browAng float mOpen float smile float mW float blush float pupil }
+    EXPRESSION { string id PK "42 preset" string eye "normal|wide|happy|closed|squeeze|star|heart|wink" float lidTop float lidAng float browY float browAng float mOpen float smile float mW float blush float pupil float wet "0-1 mata berkaca" float press "0-1 bibir menahan" float clench "0-1 gigi terkatup" string shine "fireworks|fire|warm|null" }
     PROP { string id PK "phone|laptop|rocket|speedometer|shield|trophy|plant|..." }
     BACKGROUND { string id PK "bedroom|deskRoom|brandBg|stage|serverRoom|hills|sky+city" }
+```
+
+## Model data desain "Semangat Tahun Baru" (`design/tahun-baru/`)
+
+```mermaid
+erDiagram
+    DESIGN_SET ||--o{ SHEET : "4 lembar"
+    DESIGN_SET ||--o{ BRIDGE_PANEL : "8 key frame"
+    SHEET ||--o{ SHEET_CELL : "ekspresi (16) / pose (12)"
+    SHEET_CELL }o--|| EXPRESSION : "memakai preset"
+    BRIDGE_PANEL ||--|| ACTOR_POSE : "pose karakter"
+    BRIDGE_PANEL ||--o{ LIGHT : "lit()"
+    BRIDGE_PANEL }o--|| COLOR_BEAT : "color script"
+
+    DESIGN_SET { string song "semangat_tahun_baru.mp3" float duration "187.224 s" float tempo "136" }
+    SHEET { string id PK "model|expr|pose|board" string file "out/0N_*.png" int w int h }
+    SHEET_CELL { int no string tc "mm:ss" string title string lyric string note "catatan akting" string[] bg "warna suasana" }
+    BRIDGE_PANEL { string id PK "P1..P8" string tc "02:01.9.." string shot "WIDE|MCU|MS|ECU|INSERT|ACTION" string lyric string expr string act string cam string light fn draw }
+    LIGHT { string kind "r|lin|fill" float[] geom string color float a }
+    COLOR_BEAT { string beat "Euforia..Bergerak" string from string to }
 ```
 
 ## Aturan integritas
@@ -35,6 +55,8 @@ erDiagram
 - Lengan/kaki: panjang segmen tetap (62+58 / 50+48 + tinggi pergelangan 18); siku/lutut diselesaikan IK 3D + pole vector (ADR-005/006).
 - Target kaki = titik kontak tanah di bawah pergelangan; gait jalan/lari dihitung dari jarak tempuh (slip 0).
 - `SUBTITLE_CUE` tidak tumpang tindih; ≤ 2 baris; ≤ 42 karakter/baris.
+- Parameter ekspresi baru (`wet`, `press`, `clench`, `shine`, `fx.tear`, `acc.partyHat`, `horn`, `kneeUp`) default 0/`null`, sehingga shot lama tidak berubah (ADR-007).
+- Desain tahun baru: `acc.partyHat` hanya untuk sel/panel sebelum 01:30; `BRIDGE_PANEL.tc` naik monoton di rentang lirik SRT #27–29.
 
 ## Lokasi kode
 | Entitas | File |
@@ -46,3 +68,6 @@ erDiagram
 | PROP, UI layar | `src/ui.js` |
 | BEAT_MAP | `analysis/beats.py` → `analysis/beats.json` |
 | SUBTITLE_CUE | `src/subtitles.js` |
+| DESIGN_SET, SHEET, SHEET_CELL, COLOR_BEAT | `design/tahun-baru/src/sheets.js` |
+| BRIDGE_PANEL | `design/tahun-baru/src/bridge.js` |
+| LIGHT (`lit()`) | `design/tahun-baru/src/kit.js` |
