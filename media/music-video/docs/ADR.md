@@ -122,3 +122,24 @@
 - (+) Preset dan parameter langsung bisa dipakai di timeline video berikutnya.
 - (+) Video v1.2 tidak berubah: regresi `gait_check` tetap slip 0 / celah 0.
 - (−) `lit()` butuh dua layer offscreen per karakter, sehingga render lebih berat. Ini tidak masalah untuk still; untuk video perlu cache layer per frame.
+
+## ADR-008 — Karakter utama v2 (chibi) di atas rangka IK yang sama
+**Status:** Diterima · 4 Des 2026
+
+**Konteks.** Pengguna memberi lembar karakter baru: anak chibi berambut shaggy cokelat, mata besar cokelat, hoodie biru berlogo panah sirkuit, celana cargo navy dengan lipatan, dan sneakers biru-putih. Lembar itu memuat tampak depan, kiri, belakang, kanan, kerangka tulang, pose, dan ekspresi. Semua pose dan adegan "Semangat Tahun Baru" harus memakai karakter ini. Referensi itu berupa **gambar raster**, bukan file rig yang bisa diimpor.
+
+**Keputusan.**
+1. Karakter baru dibangun ulang secara prosedural di `src/chibi.js` (`CAST.chibi`, `rig: 'chibi'`). Ia memakai **kerangka IK yang sama** (`geo()`, `ik3`, gait, pose, ekspresi) sehingga semua pose dan adegan yang sudah ada langsung berlaku.
+2. Proporsi dipisahkan sebagai **profil build** (`BUILD0` untuk v1.2, `chibi.BUILD` untuk v2): tinggi pinggul, lebar bahu/pinggul, panjang tulang, skala kepala (0,8), skala kaki terpisah {x, xs, y}, posisi mulut, dan jarak kaki default. Kaki otomatis merapat saat tampak samping.
+3. Gaya render v2 memakai bayangan lembut, garis luar tipis berwarna (bukan hitam), iris besar bergradasi, tampak belakang (`pose.back`), logo hoodie di dada/punggung/lengan, kantong cargo, manset rib, dan sol tebal.
+4. `C.setDefaults({ cast: 'chibi' })` hanya dipanggil di `design/tahun-baru/src/kit.js`. Video v1.2 tetap memakai karakter lama.
+
+**Alternatif yang ditolak.**
+- *Cut-out* dari gambar referensi (potong-tempel bagian tubuh): lengan menempel di badan dan tidak ada lapisan terpisah, sehingga ekspresi dan pose baru tidak mungkin dibuat.
+- Mengubah karakter v1.2 langsung: 77 shot video lama akan ikut berubah.
+
+**Konsekuensi.**
+- (+) Satu rig untuk dua karakter; pose dan ekspresi bisa dipakai bergantian.
+- (+) Regresi v1.2 identik byte-per-byte (char/arm/gait/head sheet), `gait_check` tetap 0.
+- (−) Ini interpretasi vektor dari referensi 3D. Tampak samping memakai proyeksi wajah frontal (gaya chibi), bukan profil anatomis penuh.
+- (−) Saat fase ayun lari, jangkauan kaki chibi bisa terpotong 6–9 unit (kaki di udara). Untuk kaki yang menapak, celahnya tetap 0, jadi tidak ada kaki yang tergelincir.

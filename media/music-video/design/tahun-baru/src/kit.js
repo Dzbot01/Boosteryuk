@@ -4,6 +4,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const En = require(path.join(ROOT, 'src', 'engine'));
 const C = require(path.join(ROOT, 'src', 'character'));
+C.setDefaults({ cast: 'chibi' }); // design set uses the chibi v2 hero (2026-12-04 reference)
+const HEAD_Y = 308; // feet -> head centre for the chibi build (was 288 for v1.2)
 const U = require(path.join(ROOT, 'src', 'ui'));
 const B = require(path.join(ROOT, 'src', 'bg'));
 const { createCanvas, P, clamp, lerp, rgba, mixC, rr, ell, circ, fs, line, glow, text, tw, sparkle, starPath, heartPath, mulberry32 } = En;
@@ -139,9 +141,9 @@ function sheetBg(ctx, W, H, title, sub, no) {
   text(ctx, title, 236, 40, { size: 34, font: 'BG800', color: '#ffffff', align: 'left' });
   text(ctx, sub, 236, 72, { size: 19, font: 'PJS600', color: '#94a3b8', align: 'left' });
   text(ctx, no, W - 36, 48, { size: 22, font: 'PJS800', color: P.cyan, align: 'right' });
-  text(ctx, 'Desain karakter · "Semangat Tahun Baru" · Boosteryuk · v1.0 · Des 2026', W - 36, H - 18, { size: 15, font: 'PJS600', color: '#64748b', align: 'right' });
+  text(ctx, 'Desain karakter · "Semangat Tahun Baru" · Boosteryuk · v2.0 · karakter baru · Des 2026', W - 36, H - 18, { size: 15, font: 'PJS600', color: '#64748b', align: 'right' });
 }
 function card(ctx, x, y, w, h, o = {}) { rr(ctx, x, y, w, h, o.r || 16); fs(ctx, o.fill || '#111a33', o.stroke || '#1f2b4d', 2); }
 function wrap(ctx, str, x, y, maxW, o = {}) { const size = o.size || 16, lh = o.lh || size * 1.3; const words = str.split(' '); let lineS = '', yy = y; ctx.save(); ctx.font = `${size}px ${o.font || 'PJS600'}`; for (const w of words) { const test = lineS ? lineS + ' ' + w : w; if (ctx.measureText(test).width > maxW && lineS) { text(ctx, lineS, x, yy, Object.assign({ align: 'left', base: 'top' }, o, { size })); lineS = w; yy += lh; } else lineS = test; } if (lineS) text(ctx, lineS, x, yy, Object.assign({ align: 'left', base: 'top' }, o, { size })); ctx.restore(); return yy + lh; }
 
-module.exports = { En, C, U, B, lit, silhouette, act, nightSky, skyline, burst, rooftop, sparklerStick, heartFlame, skyClock, rushingCrowd, calendarPage, lightDoor, shootingStar, journal, countdownScreen, logoScreen, sheetBg, card, wrap };
+module.exports = { HEAD_Y, En, C, U, B, lit, silhouette, act, nightSky, skyline, burst, rooftop, sparklerStick, heartFlame, skyClock, rushingCrowd, calendarPage, lightDoor, shootingStar, journal, countdownScreen, logoScreen, sheetBg, card, wrap };

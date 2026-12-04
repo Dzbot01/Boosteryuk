@@ -35,3 +35,33 @@ Hasil identik dengan v1.2. Parameter baru default 0 atau `null`, sehingga 77 sho
 ## 4. Keterbatasan yang diketahui
 - Key frame adalah still, jadi timing gerak antar-pose belum diuji. Itu akan diuji saat tahap animasi.
 - `shine: 'fireworks'` memakai warna tetap (pink/emas/cyan), belum disinkronkan dengan warna ledakan di latar.
+
+---
+
+# Audit v2 — Karakter baru (4 Des 2026)
+
+## 1. Kecocokan dengan referensi
+Dibandingkan berdampingan pada tinggi yang sama: `docs/img/perbandingan_referensi_vs_rig.png` (atas = referensi, bawah = rig).
+
+| Iterasi | Temuan | Perbaikan |
+|---|---|---|
+| v1 | Rambut seperti helm, mata kecil, sepatu tertutup celana dan tampak gelap, garis luar terlalu tebal | Rambut bergumpal dengan ujung mencuat, iris besar, sepatu {1,3; 1,5; 1,8}, garis luar 2,4 berwarna |
+| v2 | Tampak samping: poni menutupi wajah, rambut belakang berbentuk genteng, kaki terbuka lebar | Poni ditarik ke dahi dan diangkat saat menoleh, celah di atas telinga, kaki merapat menurut \|cos(turn)\| |
+| v3–v5 | Mulut keluar dari garis wajah saat profil, kerah depan seperti bola, tudung belakang tidak terlihat | Siluet wajah dengan pipi penuh + fitur dijepit ke dalam wajah, kerah memudar saat profil, tudung belakang membulat dengan bayangan |
+| v6 | Puncak rambut terlalu runcing di ukuran kecil | Ujung dikurangi dan dibulatkan, flyaway tinggal 3 |
+
+## 2. Regresi
+- `tests/char_sheet.js`, `arm_sheet.js`, `gait_sheet.js`, `head_cu.js` (karakter v1.2): **identik byte-per-byte** sebelum dan sesudah perubahan.
+- `node tests/gait_check.js`: slip 0, celah 0 (v1.2).
+- Gait chibi (jalan/lari, turn 0,9, 400 frame): celah kaki yang menapak **0**. Fase ayun lari terpotong maks ±9 unit (kaki di udara, tidak terlihat sebagai lepas).
+
+## 3. Daftar periksa v2
+- [x] Turnaround 4 sisi + rangka di model sheet.
+- [x] 16 ekspresi: kepala dan topi utuh dalam sel.
+- [x] 12 pose: lompat di-skala 0,5 agar topi tidak terpotong.
+- [x] 8 key frame: lengan P3 memakai warna hoodie baru; cahaya hangat P5 dikurangi agar hoodie tidak pucat.
+- [x] Tidak ada video yang dirender.
+
+## 4. Keterbatasan
+- Hasilnya interpretasi vektor 2D dari referensi bergaya 3D: tekstur kain dan pencahayaan volumetrik disederhanakan.
+- Tampak samping memakai proyeksi wajah gaya chibi, bukan profil anatomis penuh.

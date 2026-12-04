@@ -29,6 +29,14 @@ Ekspresi v1.2 (25+ preset) sudah cukup untuk komedi dan iklan, tetapi kurang unt
 
 Semua celah ini ditambahkan sebagai parameter baru (ADR-007).
 
+## 4. Analisis referensi karakter v2 (4 Des 2026)
+| Aspek | Temuan (diukur dari `ref/karakter_baru_ref.png`) | Diterapkan |
+|---|---|---|
+| Proporsi | Puncak rambut–dagu ≈ 0,38 H; ujung hoodie ≈ 0,34 H dari tanah; selangkangan ≈ 0,32 H; manset celana ≈ 0,08 H | `chibi.BUILD`: pinggul −122, kepala ×0,8, pergelangan kaki 32 unit |
+| Wajah | Lebar wajah ≈ 0,27 H, mata bulat besar (iris hampir memenuhi mata), dua kilau, bulu mata atas tebal dengan lentik di ujung, pipi merona | Mata 20,5×23,5, iris 0,9, kilau ganda, lash 5,6 px + flick |
+| Palet (k-means per area) | Hoodie `#03AAFC`/`#0177EE`/`#0230A5`; celana `#2F3D68`/`#222D50`/`#131B36`; rambut `#653731`/`#46211E`/`#8E5243`; kulit `#FADBBE`/`#F6C0A1` | Disesuaikan agar tetap terbaca di latar malam (lihat model sheet) |
+| Rig | Lembar referensi menampilkan kerangka 4 sisi sebagai gambar, bukan file rig | Kerangka IK yang sudah ada dipakai; lembar model menampilkan overlay rangka |
+
 ## Sumber
 - [Principles of Acting for Animators and Actors (Acting Coach Scotland)](https://www.actingcoachscotland.co.uk/blog/principles-acting-animators-and-actors)
 - [Acting for Animators, Ed Hooks (Routledge)](https://www.routledge.com/Acting-for-Animators/Hooks/p/book/9781003289753)
@@ -37,3 +45,4 @@ Semua celah ini ditambahkan sebagai parameter baru (ADR-007).
 - [Model Sheets for Character Designers (Clip Studio)](https://www.clipstudio.net/how-to-draw/archives/164740)
 - [Model sheet (Wikipedia)](https://en.wikipedia.org/wiki/Model_sheet)
 - [Character Turnarounds: Understanding Form in 2D Space (Binus DKV)](https://binus.ac.id/bandung/dkv/2025/11/04/character-turnarounds-understanding-form-in-2d-space/)
+- Lembar karakter referensi dari pengguna (4 Des 2026): `ref/karakter_baru_ref.png`

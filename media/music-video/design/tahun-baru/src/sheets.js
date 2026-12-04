@@ -9,22 +9,38 @@ const { PANELS } = require('./bridge');
 const OUTDIR = path.join(__dirname, '..', 'out'); fs.mkdirSync(OUTDIR, { recursive: true });
 const save = (cv, name) => { const f = path.join(OUTDIR, name); fs.writeFileSync(f, cv.toBuffer('image/png')); console.log(f); };
 
+// skeleton overlay (same IK skeleton the renderer uses)
+function drawRig(ctx, pose) {
+  const p = C.resolve(pose), g = C._geo(p), s = p.s;
+  const Q = q => [p.x + q.x * s, p.y + q.y * s];
+  const bone = (a, b) => { ctx.beginPath(); ctx.moveTo(...Q(a)); ctx.lineTo(...Q(b)); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke(); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3.5; ctx.stroke(); };
+  for (const k of ['L', 'R']) { bone(g.arms[k].S, g.arms[k].E); bone(g.arms[k].E, g.arms[k].H); bone(g.legs[k].S, g.legs[k].E); bone(g.legs[k].E, g.legs[k].H); }
+  bone(g.hip, g.neck); bone(g.neck, g.head); bone(g.shL, g.shR); bone(g.hpL, g.hpR);
+  ctx.beginPath(); ctx.arc(...Q(g.head), 58 * s, 0, 7); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.stroke(); ctx.setLineDash([]);
+  for (const q of [g.head, g.neck, g.hip, g.shL, g.shR, g.hpL, g.hpR, ...['L', 'R'].flatMap(k => [g.arms[k].E, g.arms[k].H, g.legs[k].E, g.legs[k].H])]) { ctx.beginPath(); ctx.arc(...Q(q), 6, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5; ctx.stroke(); }
+}
+
 // ---------- 1. MODEL SHEET ----------
 function modelSheet() {
   const W = 1920, H = 1080, cv = createCanvas(W, H), ctx = cv.getContext('2d');
   sheetBg(ctx, W, H, 'Model Sheet — Karakter Utama · Edisi Tahun Baru', 'Turnaround, proporsi, palet warna & aksesori. Dasar semua scene "Semangat Tahun Baru".', '01 / 04');
   // turnaround card
   const cx0 = 40, cy0 = 120, cw = 1190, ch = 700; rr(ctx, cx0, cy0, cw, ch, 18); const g = ctx.createLinearGradient(0, cy0, 0, cy0 + ch); g.addColorStop(0, '#eef3fb'); g.addColorStop(1, '#dbe5f4'); fsh(ctx, g, '#1f2b4d', 2);
-  const s = 1.12, gy = cy0 + ch - 80;
-  const guides = [['puncak kepala', -392], ['garis mata', -272], ['dagu', -198], ['pinggang', -110], ['lutut', -58], ['tanah', 0]];
+  const s = 1.1, gy = cy0 + ch - 72;
+  const guides = [['puncak kepala', -410], ['garis mata', -292], ['dagu', -246], ['ujung hoodie', -134], ['lutut', -79], ['tanah', 0]];
   for (const [lab, yy] of guides) { const y = gy + yy * s; ctx.setLineDash([8, 8]); line(ctx, cx0 + 150, y, cx0 + cw - 20, y, rgba('#64748b', 0.45), 2); ctx.setLineDash([]); text(ctx, lab, cx0 + 140, y, { size: 15, font: 'PJS700', color: '#475569', align: 'right' }); }
-  const views = [['¾ KIRI', -0.75], ['DEPAN', 0], ['¾ KANAN', 0.75], ['SAMPING', 1.5]];
-  views.forEach(([lab, tn], i) => { const x = cx0 + 330 + i * 245; act(ctx, { x, y: gy, s, t: 1, turn: tn, expr: 'calm', blink: false, shadow: 0.7 }); text(ctx, lab, x, gy + 40, { size: 20, font: 'BG800', color: P.navy }); });
-  text(ctx, 'Proporsi chibi ±2 kepala · garis luar navy 5 px · poni 6 helai runcing selalu menutup dahi', cx0 + cw / 2, cy0 + 30, { size: 17, font: 'PJS700', color: '#334155' });
+  const views = [['DEPAN', { turn: 0 }], ['KIRI', { turn: -1.95 }], ['BELAKANG', { back: true }], ['KANAN', { turn: 1.95 }], ['RANGKA (RIG)', { turn: 0, rig: true }]];
+  views.forEach(([lab, o], i) => {
+    const x = cx0 + 252 + i * 209, pose = Object.assign({ x, y: gy, s, t: 1, expr: 'grin', blink: false, shadow: 0.7 }, o);
+    if (o.rig) { ctx.save(); ctx.globalAlpha = 0.28; act(ctx, pose); ctx.restore(); drawRig(ctx, pose); } else act(ctx, pose);
+    text(ctx, lab, x, gy + 40, { size: 19, font: 'BG800', color: P.navy });
+  });
+  text(ctx, 'Chibi ±2,6 kepala · garis luar tipis berwarna (bukan hitam) · rambut shaggy cokelat bervolume · mata besar cokelat', cx0 + cw / 2, cy0 + 30, { size: 17, font: 'PJS700', color: '#334155' });
   // palette
   const px = 1250, py = 120; card(ctx, px, py, 630, 380, { fill: '#0f1730' });
   text(ctx, 'PALET WARNA', px + 24, py + 32, { size: 20, font: 'BG800', color: P.cyan, align: 'left' });
-  const sw = [['Kulit', '#e4a774'], ['Kulit bayangan', '#c98a59'], ['Rambut', '#7a4a26'], ['Rambut kilau', '#b97c45'], ['Rambut gelap', '#4e2d15'], ['Hoodie', '#25c4df'], ['Hoodie bayangan', '#0f9bb6'], ['Celana', '#2a3954'], ['Sol sepatu', '#22d3ee'], ['Garis luar', '#14213a'], ['Topi pesta', '#06b6d4'], ['Terompet', '#ef4444'], ['Emas (kepercayaan)', '#ffb44a'], ['Cyan (kesempatan)', '#3fe0ff']];
+  const CC = C.CAST.chibi, CO = require(require('path').join(__dirname, '..', '..', '..', 'src', 'chibi')).OUTFIT;
+  const sw = [['Kulit', CC.skin], ['Kulit bayangan', CC.skinD], ['Rambut', CC.hair], ['Rambut kilau', CC.hairH], ['Iris mata', CC.iris], ['Hoodie', CO.top], ['Hoodie bayangan', CO.topD], ['Logo hoodie', CO.logoGlow], ['Celana cargo', CO.pants], ['Sepatu', CO.shoe], ['Sol & toe cap', CO.shoeW], ['Topi pesta', '#06b6d4'], ['Emas (kepercayaan)', '#ffb44a'], ['Cyan (kesempatan)', '#3fe0ff']];
   sw.forEach(([n, c], i) => { const col = i % 2, row = Math.floor(i / 2); const x = px + 24 + col * 300, y = py + 62 + row * 44; rr(ctx, x, y, 40, 32, 8); fsh(ctx, c, '#ffffff', 1.5); text(ctx, n, x + 52, y + 10, { size: 16, font: 'PJS700', color: '#e2e8f0', align: 'left' }); text(ctx, c.toUpperCase(), x + 52, y + 27, { size: 13, font: 'PJS600', color: '#94a3b8', align: 'left' }); });
   // personality & rules
   card(ctx, px, 515, 630, 305, { fill: '#0f1730' });
@@ -84,7 +100,7 @@ function exprSheet() {
     const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); ctx.fillStyle = g; ctx.fillRect(bx, by, bwid, bh);
     if (id === 'awe' || id === 'wistful') { glow(ctx, bx + 40, by + 30, 90, '#ff5fa2', 0.5); glow(ctx, bx + 180, by + 20, 90, '#ffd54a', 0.45); }
     if (id === 'sincere') glow(ctx, bx + 107, by + bh + 10, 120, '#ffb44a', 0.6);
-    const hat = !!(extra.acc && extra.acc.partyHat); const s = hat ? 0.6 : 0.72, pose = Object.assign({ x: bx + bwid / 2, y: by + (hat ? 146 : 116) + 288 * s, s, t: 1.3, expr: id, blink: false, shadow: 0, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } }, extra);
+    const hat = !!(extra.acc && extra.acc.partyHat); const s = hat ? 0.72 : 0.86, pose = Object.assign({ x: bx + bwid / 2, y: by + (hat ? 146 : 122) + 308 * s, s, t: 1.3, expr: id, blink: false, shadow: 0, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } }, extra);
     const shifted = lights.map(L => L.r ? { r: [bx + L.r[0] * bwid / 460, by + L.r[1], L.r[2]], color: L.color, a: L.a } : L.lin ? { lin: [bx + L.lin[0] * bwid / 460, by + L.lin[1], bx + L.lin[2] * bwid / 460, by + L.lin[3]], color: L.color, a: L.a } : L);
     lit(ctx, W, H, c => { c.save(); rr(c, bx, by, bwid, bh, 10); c.clip(); act(c, pose); c.restore(); }, shifted);
     ctx.restore();
@@ -125,7 +141,7 @@ function poseSheet() {
     ctx.save(); rr(ctx, ix, iy, iw, ih, 10); ctx.clip();
     const g = ctx.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
     ctx.fillStyle = rgba('#000000', 0.18); ctx.fillRect(ix, iy + ih - 40, iw, 40);
-    const s = 0.56; const p = Object.assign({ x: ix + iw / 2 - 10, y: iy + ih - 30, s, t: 1.1, blink: false }, pose);
+    const s = pose.jump ? 0.5 : 0.56; const p = Object.assign({ x: ix + iw / 2 - 10, y: iy + ih - 30, s, t: 1.1, blink: false }, pose);
     act(ctx, p);
     // silhouette check
     const sx = ix + iw - 64, sy = iy + 8; rr(ctx, sx, sy, 56, 72, 6); fsh(ctx, '#f8fafc');

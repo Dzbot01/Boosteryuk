@@ -48,6 +48,19 @@ erDiagram
     COLOR_BEAT { string beat "Euforia..Bergerak" string from string to }
 ```
 
+## Profil build & cast (ADR-008)
+
+```mermaid
+erDiagram
+    CAST ||--|| BUILD : "proporsi"
+    CAST ||--o| RENDERER : "rig"
+    CAST { string id PK "main|sari|budi|maya|chibi" string rig "null (v1.2) | chibi" string skin string hair string iris }
+    BUILD { float hipY float hipW float shW float shY float neckY float headDY float headS float Lup float Lfore float Lthigh float Lshin obj foot "number | {x, xs, y}" float mouthX float mouthY float stance }
+    RENDERER { string file "src/character.js | src/chibi.js" fn drawBody fn drawHead fn hand }
+```
+- `BUILD0` (v1.2) dipakai bila cast tidak punya `build`. `chibi.BUILD`: pinggul −122, kepala ×0,8, kaki {1,3; 1,5; 1,8}, jarak kaki ±33 (×|cos(turn)|).
+- `ACTOR_POSE.back` (baru): menggambar tampak belakang. Untuk tampak samping cukup pakai `turn ±1,95`.
+
 ## Aturan integritas
 - `SHOT.start` naik monoton; `SHOT.end = SHOT[i+1].start`; shot terakhir berakhir di `TIMELINE.duration`.
 - Σ(`f1 − f0`) = `TIMELINE.frames` (7012) — diverifikasi di AUDIT.

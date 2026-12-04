@@ -61,3 +61,19 @@
 - Video untuk lagu ini **ditunda** sampai desain disetujui.
 - Bridge disusun pikiran › emosi › aksi (Ed Hooks). Topi pesta dilepas di bridge sebagai tanda pesta selesai.
 - PNG desain (±5 MB) di-commit karena merupakan deliverable; `bridge_check.png` tidak di-commit.
+
+## 2026-12-04 (WIB) — Ganti karakter: karakter utama v2 (chibi, hoodie biru)
+| Jam | Kegiatan |
+|---|---|
+| 12:01 | Permintaan: ganti karakter dengan lembar referensi baru (lengkap dengan gambar rangka), terapkan ke semua pose dan adegan |
+| 12:05 | Analisis referensi: proporsi (kepala 0,38 H, hem 0,34 H, manset 0,08 H), palet k-means per area, detail hoodie/cargo/sneakers |
+| 12:10 | Rig: profil build (`BUILD0` vs `chibi.BUILD`), skala kaki {x, xs, y}, jarak kaki default. Regresi v1.2 identik byte-per-byte, `gait_check` 0. |
+| 12:15 | `src/chibi.js`: renderer v2 (rambut bervolume, mata besar, hoodie + logo, cargo, sneakers, tampak belakang, tangan kecil). Enam iterasi dibandingkan berdampingan dengan referensi. |
+| 12:20 | `tests/chibi_sheet.js` (turnaround, rangka, ekspresi, pose) |
+| 12:25 | Desain tahun baru dirender ulang: model sheet (depan/kiri/belakang/kanan + rangka, palet baru), 16 ekspresi, 12 pose, storyboard, 8 key frame. Perbaikan: lengan P3, cahaya P5, skala pose lompat. |
+| 12:30 | Kanvas desain: semua gambar diganti + artboard baru "Referensi vs rig" |
+| 12:35 | Dokumen: ADR-008, model data, brief v2, riset, audit v2; commit & push |
+
+### Keputusan penting
+- Referensi berupa gambar, bukan file rig, jadi karakter dibangun ulang secara prosedural di rangka IK yang sama (ADR-008).
+- Video v1.2 tetap memakai karakter lama; karakter v2 menjadi default hanya di `design/tahun-baru`.

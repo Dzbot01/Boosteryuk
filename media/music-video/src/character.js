@@ -4,7 +4,9 @@
 const { clamp, lerp, ell, circ, rr, fs, rgba, mixC, P, heartPath, starPath, sparkle, text, noise, hash, glow, line } = require('./engine');
 
 const OUT = P.out;
+const CH = require('./chibi'); // chibi v2 hero renderer (same skeleton, different build + style)
 const CAST = {
+  chibi: CH.CAST,
   main: { skin: '#e4a774', skinD: '#c98a59', hair: '#7a4a26', hairH: '#b97c45', hairD: '#4e2d15', style: 'shaggy', iris: '#3a2416' },
   sari: { skin: '#f1c49c', skinD: '#d8a477', hair: '#40261a', hairH: '#61402c', style: 'long', iris: '#3a2416' },
   budi: { skin: '#b97a4c', skinD: '#9c6039', hair: '#141212', hairH: '#2e2b2b', style: 'buzz', iris: '#24160e' },
@@ -88,8 +90,10 @@ const DEF = {
 };
 function resolve(p) {
   const r = Object.assign({}, DEF, p);
+  const cst = CAST[r.cast] || CAST.main; r.B = cst.build ? Object.assign({}, BUILD0, cst.build) : BUILD0;
   r.armL = Object.assign({}, DEF.armL, p.armL); r.armR = Object.assign({}, DEF.armR, p.armR);
-  r.legL = Object.assign({}, DEF.legL, p.legL); r.legR = Object.assign({}, DEF.legR, p.legR);
+  const stc = r.B.stance ? r.B.stance * Math.max(0.3, Math.abs(Math.cos((r.turn || 0) * 0.8))) : 0; // feet overlap when seen from the side
+  r.legL = Object.assign({}, DEF.legL, stc && !p.legL ? { x: -stc } : null, p.legL); r.legR = Object.assign({}, DEF.legR, stc && !p.legR ? { x: stc } : null, p.legR);
   r.acc = p.acc || {}; r.fx = p.fx || {}; r.hold = p.hold || {};
   r.E = exprVals(r.expr);
   if (r.face) Object.assign(r.E, r.face);
@@ -106,6 +110,8 @@ function rot(x, y, a) { const c = Math.cos(a), s = Math.sin(a); return { x: x * 
 // Segment lengths are fixed (no rubber stretching); the bend plane is chosen by a pole vector,
 // so elbows always flex the anatomical way (down/out/back) and knees bend forward/outward.
 const L_UP = 62, L_FORE = 58, L_THIGH = 50, L_SHIN = 48; // legs: hip->ankle ≈ standing height (straight knees)
+// Body build (proportions). BUILD0 = the v1.2 rubber-hose character; other casts may override (e.g. the chibi v2 hero).
+const BUILD0 = { hipY: -110, hipW: 24, hipDY: -8, shW: 50, shY: -84, neckY: -98, headDY: -74, headS: 1, Lup: L_UP, Lfore: L_FORE, Lthigh: L_THIGH, Lshin: L_SHIN, foot: 1, mouthX: 84, mouthY: 52 };
 function rotY(v, a) { const c = Math.cos(a), s = Math.sin(a); return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c }; }
 function ik3(S, T, L1, L2, pole) {
   let dx = T.x - S.x, dy = T.y - S.y, dz = T.z - S.z; let d = Math.hypot(dx, dy, dz) || 1e-6;
@@ -128,53 +134,57 @@ function autoZ(hx, hy) {
   return 62 * inX * inY;
 }
 function mouthPos(p, head) { // mouth in character space
-  const th = p.turn * 0.8; const m = rot(84 * Math.sin(th) * 0.95, 52, p.lean + p.headTilt);
+  const B = p.B || BUILD0; const th = p.turn * 0.8; const m = rot(B.mouthX * Math.sin(th) * 0.95, B.mouthY, p.lean + p.headTilt);
   return { x: head.x + m.x, y: head.y + m.y };
 }
 // Foot model (character units). Shape points: [u forward, v down from ankle]; ground (sole) at v = 13.
 const ANKLE_H = 18;
 const FOOT_SIDE = [[-13, 18], [-16, 6], [-12, -7], [-2, -10], [10, -7], [22, 0], [32, 6], [36, 12], [33, 18]];
 const FOOT_FRONT = [[-20, 18], [-23, 5], [-19, -8], [-6, -11], [8, -11], [19, -6], [24, 2], [25, 10], [21, 18]];
-function footShape(f, w) { // f: toe direction (+1 right / -1 left), w: 0 front view .. 1 profile
-  return FOOT_FRONT.map((q, i) => ({ x: f * lerp(q[0], FOOT_SIDE[i][0], w), y: q[1] }));
+function footK(k) { return typeof k === 'number' ? { x: k, xs: k, y: k } : k; }
+function footShape(f, w, k = 1) { // f: toe direction (+1 right / -1 left), w: 0 front view .. 1 profile, k: foot scale (number or {x, xs, y})
+  const K = footK(k);
+  return FOOT_FRONT.map((q, i) => ({ x: f * lerp(q[0] * K.x, FOOT_SIDE[i][0] * K.xs, w), y: q[1] * K.y }));
 }
 // Ankle position from the ground contact point C (under the ankle when the foot is flat) and foot pitch.
 // pitch > 0: toe up, rolling on the heel (heel strike); pitch < 0: heel up, rolling on the ball (push-off).
-function footPose(C, pitch, f, w) {
-  const pts = footShape(f, w); const heel = pts[0], toe = pts[8];
-  const ball = { x: lerp(heel.x, toe.x, 0.74), y: ANKLE_H };
-  const piv = pitch > 0 ? heel : pitch < 0 ? ball : { x: 0, y: ANKLE_H };
+function footPose(C, pitch, f, w, k = 1) {
+  const pts = footShape(f, w, k); const heel = pts[0], toe = pts[8];
+  const ky = footK(k).y;
+  const ball = { x: lerp(heel.x, toe.x, 0.74), y: ANKLE_H * ky };
+  const piv = pitch > 0 ? heel : pitch < 0 ? ball : { x: 0, y: ANKLE_H * ky };
   const a = -pitch * f;
   const r = rot(piv.x, piv.y, a);
   // pivot stays fixed at C + (piv.x, 0); ankle = pivot - R(a)·piv
   return { ankle: { x: C.x + piv.x - r.x, y: C.y - r.y }, a, pts };
 }
 function geo(p) {
+  const B = p.B || BUILD0;
   const sx = 1 - p.squash * 0.5, sy = 1 + p.squash;
   const th = p.turn * 0.8, ct = Math.cos(th), st = Math.sin(th);
   const bw = 0.58 + 0.42 * ct; // body width foreshortening when the body turns
   // Pelvis drop: if a planted foot can't be reached with a slightly bent knee, lower the hips (as in double support).
-  const wF = clamp(Math.abs(st) * 1.25), LMAX = (L_THIGH + L_SHIN) * 0.975;
+  const wF = clamp(Math.abs(st) * 1.25), LMAX = (B.Lthigh + B.Lshin) * 0.975;
   let drop = 0;
   if (!p.hideLegs) for (const [side, leg] of [[-1, p.legL], [1, p.legR]]) {
     if (leg.y < -1) continue;
     const f = Math.abs(st) > 0.18 ? Math.sign(st) : side;
-    const an = footPose({ x: leg.x, y: leg.y }, leg.pitch || 0, f, wF).ankle;
-    const hx = rot(side * 24 * bw * sx, -8 * sy, p.lean).x, hy0 = -110 + p.crouch + rot(side * 24 * bw * sx, -8 * sy, p.lean).y;
+    const an = footPose({ x: leg.x, y: leg.y }, leg.pitch || 0, f, wF, B.foot).ankle;
+    const hx = rot(side * B.hipW * bw * sx, B.hipDY * sy, p.lean).x, hy0 = B.hipY + p.crouch + rot(side * B.hipW * bw * sx, B.hipDY * sy, p.lean).y;
     const dx = an.x - hx; if (Math.abs(dx) >= LMAX) continue;
     const need = (an.y - Math.sqrt(LMAX * LMAX - dx * dx)) - hy0; if (need > drop) drop = need;
   }
-  const hip = { x: 0, y: -110 + p.crouch + drop };
+  const hip = { x: 0, y: B.hipY + p.crouch + drop };
   const T = (lx, ly) => { const v = rot(lx * sx, ly * sy, p.lean); return { x: hip.x + v.x, y: hip.y + v.y }; };
-  const shL = T(-50 * bw, -84), shR = T(50 * bw, -84);
-  const hpL = T(-24 * bw, -8), hpR = T(24 * bw, -8);
-  const neck = T(0, -98);
-  const hd = rot(p.headDX, -74 + p.headDY, p.lean + p.headTilt);
+  const shL = T(-B.shW * bw, B.shY), shR = T(B.shW * bw, B.shY);
+  const hpL = T(-B.hipW * bw, B.hipDY), hpR = T(B.hipW * bw, B.hipDY);
+  const neck = T(0, B.neckY);
+  const hd = rot(p.headDX, B.headDY + p.headDY, p.lean + p.headTilt);
   const head = { x: neck.x + hd.x, y: neck.y + hd.y };
   const mouth = mouthPos(p, head);
   const arms = {};
   for (const [k, side, sh, arm] of [['L', -1, shL, p.armL], ['R', 1, shR, p.armR]]) {
-    const zs = -side * 50 * st; // shoulder depth (near side > 0)
+    const zs = -side * B.shW * st; // shoulder depth (near side > 0)
     let t2, z;
     if (p.mic === k) { // hand below/beside the mouth, mic aimed between lower lip and chin
       t2 = { x: mouth.x + side * 30, y: mouth.y + 66 }; z = 46;
@@ -186,20 +196,20 @@ function geo(p) {
     }
     const pole = rotY({ x: side * 0.5, y: 1, z: -0.6 }, th);
     if (arm.elbowOut) { pole.x += side * arm.elbowOut; pole.y -= arm.elbowOut * 0.5; }
-    const r = ik3({ x: sh.x, y: sh.y, z: zs }, { x: t2.x, y: t2.y, z: zs + z }, L_UP, L_FORE, pole);
+    const r = ik3({ x: sh.x, y: sh.y, z: zs }, { x: t2.x, y: t2.y, z: zs + z }, B.Lup, B.Lfore, pole);
     arms[k] = { S: sh, E: r.E, H: r.H, flex: r.flex, z: zs };
   }
   const legs = {};
   const w = clamp(Math.abs(st) * 1.25);
   for (const [k, side, hp, leg] of [['L', -1, hpL, p.legL], ['R', 1, hpR, p.legR]]) {
-    const zh = -side * 24 * st;
+    const zh = -side * B.hipW * st;
     const f = Math.abs(st) > 0.18 ? Math.sign(st) : side; // toes point where the body faces (slight toe-out in front view)
-    const fp = footPose({ x: leg.x, y: leg.y }, leg.pitch || 0, f, w);
+    const fp = footPose({ x: leg.x, y: leg.y }, leg.pitch || 0, f, w, B.foot);
     const pole = rotY({ x: side * 0.35, y: -(leg.kneeUp || 0), z: 1 }, th);
-    const r = ik3({ x: hp.x, y: hp.y, z: zh }, { x: fp.ankle.x, y: fp.ankle.y, z: leg.z !== undefined ? leg.z : zh }, L_THIGH, L_SHIN, pole);
+    const r = ik3({ x: hp.x, y: hp.y, z: zh }, { x: fp.ankle.x, y: fp.ankle.y, z: leg.z !== undefined ? leg.z : zh }, B.Lthigh, B.Lshin, pole);
     legs[k] = { S: hp, E: r.E, H: r.H, z: zh, a: fp.a, pts: fp.pts, gap: Math.hypot(r.H.x - fp.ankle.x, r.H.y - fp.ankle.y) };
   }
-  return { drop, sx, sy, bw, st, hip, T, shL, shR, hL: arms.L.H, hR: arms.R.H, hpL, hpR, neck, head, mouth, arms, legs };
+  return { B, drop, sx, sy, bw, st, hip, T, shL, shR, hL: arms.L.H, hR: arms.R.H, hpL, hpR, neck, head, mouth, arms, legs };
 }
 
 // ---------- limbs ----------
@@ -261,6 +271,7 @@ function limb(ctx, a, b, len, bend, w, col, cuff) {
 }
 
 function hand(ctx, x, y, ang, type, cast, side) {
+  if (cast && cast.rig === 'chibi') return CH.hand(ctx, x, y, ang, type, cast, side);
   const sk = cast.skin;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const L = [];
@@ -639,7 +650,10 @@ function drawHead(ctx, p, cast, swing) {
 
 function drawHeadAt(ctx, x, y, s, a, pose) {
   const p = resolve(pose); const cast = CAST[p.cast] || CAST.main;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); drawHead(ctx, p, cast, pose.swing || 0); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  if (cast.rig === 'chibi') { ctx.scale(s * p.B.headS, s * p.B.headS); CH.drawHead(ctx, p, cast, pose.swing || 0, blinkAmt); }
+  else { ctx.scale(s, s); drawHead(ctx, p, cast, pose.swing || 0); }
+  ctx.restore();
 }
 
 // ---------- full body ----------
@@ -658,6 +672,8 @@ function drawChar(ctx, pose, prevPose) {
   ctx.translate(0, -p.jump);
   const bodyRot = p.bodyRot || 0;
   if (bodyRot) { ctx.translate(0, -150); ctx.rotate(bodyRot); ctx.translate(0, 150); }
+  if (cast.rig === 'chibi') CH.drawBody(ctx, p, g, swing, cast, { drawMic, drawHorn, blinkAmt });
+  else {
   // legs
   if (!p.hideLegs) {
     const order = ['L', 'R'].sort((a, b) => g.legs[a].z - g.legs[b].z);
@@ -688,6 +704,7 @@ function drawChar(ctx, pose, prevPose) {
   drawHead(ctx, p, cast, swing);
   ctx.restore();
   armList.filter(a => !isBehind(a) && !a[1].underHead).forEach(drawArm);
+  }
   if (p.hideLegs && p.cover) p.cover(ctx, p, g);
   // above-head fx (character space)
   const hx = g.head.x, hy = g.head.y;
@@ -778,4 +795,6 @@ const STAND = () => ({ legL: { x: -27, y: 0, bend: 1 }, legR: { x: 27, y: 0, ben
 function idle(t) { return { crouch: Math.sin(t * 2.2) * 2.5, headTilt: Math.sin(t * 1.3) * 0.03, lean: Math.sin(t * 0.9) * 0.015 }; }
 function merge(...objs) { const r = {}; for (const o of objs) if (o) for (const k in o) { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) && typeof o[k] !== 'function' && r[k] && typeof r[k] === 'object') r[k] = Object.assign({}, r[k], o[k]); else r[k] = o[k]; } return r; }
 
-module.exports = { _geo: geo, GEST, gait, walkPose, runPose, drawChar, drawHeadAt, resolve, EXPR, CAST, OUTFIT, idle, STAND, merge, bulb, rainCloud, hand };
+// Set rig defaults for a project (e.g. the design kit uses the chibi v2 hero by default).
+function setDefaults(o) { Object.assign(DEF, o); }
+module.exports = { setDefaults, BUILD0, _geo: geo, GEST, gait, walkPose, runPose, drawChar, drawHeadAt, resolve, EXPR, CAST, OUTFIT, idle, STAND, merge, bulb, rainCloud, hand };
