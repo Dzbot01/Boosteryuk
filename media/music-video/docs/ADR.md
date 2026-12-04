@@ -163,3 +163,32 @@
 - (+) Tangan bisa dianimasikan per sendi; genggaman realistis untuk semua properti.
 - (+) Render v1.2 tetap identik byte-per-byte (logo lama, karakter lama).
 - (−) Tangan selalu dilihat dari sudut 3/4 dorsal, kecuali `cup` yang dilihat dari sisi telapak. Sudut lain perlu parameter roll per pose.
+
+## ADR-010 — Leher v2, genggaman berbasis anatomi, adegan menulis POV, siklus lari biomekanis (v2.2)
+**Status:** Diterima · 4 Des 2026
+
+**Konteks.** Umpan balik pengguna pada v2.1: leher terlalu panjang dan kaku; genggaman belum realistis; adegan "Menulis resolusi" memaksa buku menghadap kamera; adegan lari belum mengikuti gerak lari yang benar.
+
+**Keputusan.**
+1. **Leher v2.** `headDY` −94 → −88. Leher meruncing (atas 21, bawah 30), sisi cekung, puncaknya mengikuti miring kepala/badan, bayangan dagu, garis otot sternokleidomastoid tipis. Framing kit `HEAD_Y` 318 → 312; garis bantu model sheet ikut turun 6.
+2. **Genggaman dari riset anatomi.**
+   - `hold` (power grip) memiliki tekukan bertingkat: jari kelingking paling menekuk. Ibu jari membungkus dari sisi lain. Pergelangan deviasi ulnar −0,2 rad.
+   - `gripFrame()` memberi pusat dan sumbu benda dalam genggaman. Callback properti menerima argumen ke-6 `grip`, sehingga sparkler mengikuti sumbu kepalan (`kit.heldSparkler`). Gagang tembus kepalan dan ujung menyala ke atas.
+   - `flat` baru untuk HP/buku: jari di belakang benda, ujung jari dan ibu jari di depan.
+   - `pen` = tripod dinamis: pena dijepit bantalan ibu jari dan telunjuk, bertumpu di sisi ruas distal jari tengah, di sela jari yang terbuka; jari manis dan kelingking ditekuk.
+3. **Adegan 00:42 jadi POV.** `design/tahun-baru/src/scenes.js` `writingPOV()` adalah shot dari atas: meja kayu, jurnal 2027 yang sedikit diputar, teks tulisan tangan (font Caveat), dan baris ke-4 terpotong di ujung pena. Hanya tangan kanan dan lengan hoodie yang masuk frame. Tangan close-up dibuat khusus (`povHand`, tampak punggung tangan, landmark buku jari dan tendon) karena tangan rig chibi tidak cukup detail bila diperbesar 11×. Pose sheet memakai crop adegan ini (label POV).
+4. **Siklus lari** (`character.runParams/runCycle/runKey`).
+   - Satu parameter kecepatan (0..1) mengatur panjang langkah (110→160), porsi tapak (40%→32%, sehingga ada fase melayang), tinggi tumit saat recovery, dan dorongan lutut.
+   - Kaki menapak sedikit di depan pinggul (28% panjang tapak) dan tidak bergeser selama tapak.
+   - Lintasan ayun memakai Catmull-Rom: toe-off → tumit naik ke belakang → lutut maju → menjangkau → mendarat.
+   - Badan condong dari pergelangan kaki (0,12→0,30 rad), kepala sedikit menegak. Lengan siku ~90°, berayun depan–belakang, tidak menyilang garis tengah. Pinggul turun dan naik dua kali per siklus.
+   - P8 dan pose 02:26 memakai `runKey('push')`. `gait()`/`runPose` lama tidak diubah.
+
+**Alternatif yang ditolak.**
+- Memperbesar tangan rig chibi untuk close-up: bentuknya terlalu sederhana, terbaca seperti kepalan.
+- Memutar buku ke arah kamera pada shot badan penuh: tidak realistis, dan ini yang dikritik pengguna.
+
+**Konsekuensi.**
+- (+) Lari terbaca benar di tiap kecepatan. Uji `tests/run_cycle.js` memberi celah jangkauan 0 dan geser 0 pada kecepatan 0,4, 0,8, dan 1,0.
+- (+) Render v1.2 tetap identik.
+- (−) `povHand` khusus untuk sudut dari atas. Sudut lain perlu bentuk sendiri.

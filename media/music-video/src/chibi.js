@@ -7,7 +7,7 @@ const { clamp, lerp, ell, circ, rr, fs, rgba, mixC, P, heartPath, starPath, spar
 
 // Proportions measured from the reference turnaround (height ≈ 410 units): head (hair top..chin) ≈ 0.38 H,
 // hoodie hem ≈ 0.34 H above the ground, ankle/cuff ≈ 0.08 H, chunky shoes ≈ 62 wide x 33 high.
-const BUILD = { hipY: -122, hipW: 31, hipDY: -6, shW: 50, shY: -88, neckY: -102, headDY: -94, headS: 0.8, Lup: 48, Lfore: 46, Lthigh: 50, Lshin: 48, foot: { x: 1.3, xs: 1.5, y: 1.8 }, mouthX: 57, mouthY: 46, stance: 33 };
+const BUILD = { hipY: -122, hipW: 31, hipDY: -6, shW: 50, shY: -88, neckY: -102, headDY: -88, headS: 0.8, Lup: 48, Lfore: 46, Lthigh: 50, Lshin: 48, foot: { x: 1.3, xs: 1.5, y: 1.8 }, mouthX: 57, mouthY: 46, stance: 33 };
 const CAST = {
   rig: 'chibi', style: 'chibi', outfit: 'bluehoodie', build: BUILD,
   skin: '#fcd6ba', skinD: '#f1ad8b', skinL: '#cc8668', blushC: '#f7907f',
@@ -79,8 +79,14 @@ const HAND_POSES = {
   open: { f: [[0.22, 0.32, 0.2], [0.26, 0.36, 0.22], [0.32, 0.4, 0.25], [0.4, 0.45, 0.28]], spread: 0.7, thumb: 'rest' },
   reach: { f: [STRAIGHT, STRAIGHT, [0.06, 0.08, 0.05], [0.1, 0.1, 0.06]], spread: 1.9, thumb: 'out' },
   fist: { f: [FIST, FIST, FIST, FIST], spread: 0.15, thumb: 'across' },
-  hold: { f: [GRIP, GRIP, GRIP, [1.3, 1.5, 1.0]], spread: 0.1, thumb: 'wrap', grip: true },
-  pen: { f: [[0.55, 0.65, 0.35], [0.85, 0.95, 0.55], [1.35, 1.55, 1.0], [1.45, 1.6, 1.0]], spread: 0.2, thumb: 'pinch', grip: true },
+  // cylindrical power grip: fingers wrap the object, flexion increases from index to little finger (object lies
+  // obliquely across the palm, from the hypothenar to the index knuckle); thumb flexed around the far side.
+  hold: { f: [[1.1, 1.3, 0.85], [1.2, 1.4, 0.92], [1.3, 1.48, 0.98], [1.42, 1.55, 1.05]], spread: 0.08, thumb: 'wrap', grip: { c: [13, 0.5, 6.5], axis: [0.55, 0.83] } },
+  // dynamic tripod: pen pinched between thumb and index pads, resting on the side of the middle finger's last
+  // joint and in the open web space; ring + little finger flexed and quiet as the stable base.
+  pen: { f: [[0.3, 0.42, 0.22], [0.66, 0.88, 0.5], [1.2, 1.4, 0.95], [1.32, 1.48, 1.0]], spread: 0.15, thumb: 'pinch', pen: true },
+  // flat object (phone, book): palm behind, fingers wrap the edge, thumb on the front face.
+  flat: { f: [[0.55, 0.75, 0.45], [0.6, 0.8, 0.5], [0.66, 0.85, 0.5], [0.72, 0.9, 0.55]], spread: 0.15, thumb: 'rest', palmView: true, flat: true, grip: { c: [16, 0, 3], axis: [1, 0] } },
   point: { f: [STRAIGHT, FIST, FIST, FIST], spread: 0.3, thumb: 'across' },
   one: { f: [STRAIGHT, FIST, FIST, FIST], spread: 0.3, thumb: 'across' },
   thumb: { f: [FIST, FIST, FIST, FIST], spread: 0.15, thumb: 'up' },
@@ -95,7 +101,7 @@ function fingerChain(base, splay, lens, flex) {
   for (let i = 0; i < 3; i++) { A += flex[i]; const d = { x: d0.x * Math.cos(A), y: d0.y * Math.cos(A), z: Math.sin(A) }; p = { x: p.x + d.x * lens[i], y: p.y + d.y * lens[i], z: p.z + d.z * lens[i] }; pts.push(p); }
   return pts;
 }
-function thumbChain(mode, sd, up, indexTip) {
+function thumbChain(mode, sd, up, indexTip, indexDip) {
   const B = { x: 4, y: 8.4 * sd, z: 3 }; const L = [6.6, 5.4, 4.6];
   let dirs;
   if (mode === 'out') dirs = [[0.62, 0.78 * sd, 0.1], [0.7, 0.7 * sd, 0.15], [0.78, 0.58 * sd, 0.2]];
@@ -104,7 +110,7 @@ function thumbChain(mode, sd, up, indexTip) {
   else if (mode === 'wrap') dirs = [[0.6, 0.15 * sd, 0.79], [0.55, -0.45 * sd, 0.7], [0.35, -0.8 * sd, 0.48]];
   else if (mode === 'up') { const ux = Math.cos(up), uy = Math.sin(up); dirs = [[0.45 + ux * 0.4, uy * 0.6 + 0.3 * sd, 0.2], [ux, uy, 0.05], [ux, uy, 0]]; }
   else if (mode === 'pinch') { // thumb tip meets the index fingertip
-    const T = indexTip || { x: 24, y: 6 * sd, z: 10 }; const v = { x: T.x - B.x, y: T.y - B.y, z: T.z - B.z + 2 }; const d = Math.hypot(v.x, v.y, v.z) || 1;
+    const T0 = indexTip || { x: 24, y: 6 * sd, z: 10 }; const T = indexDip ? { x: lerp(indexDip.x, T0.x, 0.55), y: lerp(indexDip.y, T0.y, 0.55) + 1.5 * sd, z: lerp(indexDip.z, T0.z, 0.55) + 3 } : T0; const v = { x: T.x - B.x, y: T.y - B.y, z: T.z - B.z + 2 }; const d = Math.hypot(v.x, v.y, v.z) || 1;
     const k = Math.min(1, (L[0] + L[1] + L[2]) / d); const u = { x: v.x / d, y: v.y / d, z: v.z / d };
     dirs = [[u.x * 0.8, u.y + 0.35 * sd, u.z], [u.x, u.y, u.z], [u.x, u.y - 0.25 * sd, u.z]].map(q => q.map(c => c * k));
   }
@@ -120,8 +126,15 @@ function handBones(type, sd, ang) {
     const base = { x: 18, y: ky * sd, z: 1.5 }; const sp = splay * sd * H.spread;
     const pts3 = fingerChain(base, sp, lens, H.f[i]); return { name, w, pts3, pts: pts3.map(q => proj(q, sd)), flex: H.f[i] };
   });
-  const thumb3 = thumbChain(H.thumb, sd, up, fingers[0].pts3[3]);
-  return { fingers, thumb: thumb3.map(q => proj(q, sd)) };
+  const thumb3 = thumbChain(H.thumb, sd, up, fingers[0].pts3[3], fingers[0].pts3[2]);
+  return { fingers, thumb: thumb3.map(q => proj(q, sd)), thumb3 };
+}
+// Grip frame in the caller's space: centre of the grasp and the object's axis (pointing to the thumb side).
+function gripFrame(x, y, ang, type, side) {
+  const H = HAND_POSES[type] || HAND_POSES.hold; const G = H.grip || HAND_POSES.hold.grip; const sd = side < 0 ? -1 : 1;
+  const c = proj({ x: G.c[0], y: G.c[1] * sd, z: G.c[2] }, sd), a = { x: G.axis[0], y: G.axis[1] * sd * CR };
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  return { x: x + (c.x * ca - c.y * sa) * HAND_S, y: y + (c.x * sa + c.y * ca) * HAND_S, axis: ang + Math.atan2(a.y, a.x) };
 }
 // Bone overlay for model sheets: metacarpals from the wrist, phalanges, joints as dots.
 function handRig(ctx, x, y, ang, type, side, o = {}) {
@@ -157,6 +170,19 @@ function hand(ctx, x, y, ang, type, cast, side, layer) {
   // layer split: back = curled middle/distal phalanges (+ thumb when it wraps behind); front = palm, knuckles, rest
   const curled = f => f.flex[0] > 0.9;
   const wantBack = layer !== 'front', wantFront = layer !== 'back';
+  if (H.pen) {
+    const [ix, mid, rng, pk] = fingers; const { thumb3 } = handBones(type, sd, ang);
+    for (const f of [pk, rng]) { drawSegs(f.pts, f.w, 1, 3); }
+    palm();
+    for (const f of [pk, rng]) { drawSegs(f.pts, f.w, 0, 1); circ(ctx, f.pts[1].x, f.pts[1].y, f.w * 0.42); fs(ctx, rgba('#ffffff', 0.18)); }
+    drawSegs(mid.pts, mid.w, 0, 3); crease(mid.pts, 1, mid.w); crease(mid.pts, 2, mid.w);
+    const { tail, gripA, nibB, tip } = penPoints(type, sd, ang);
+    penShape(ctx, tail, gripA, nibB, tip);
+    drawSegs(ix.pts, ix.w, 0, 3); crease(ix.pts, 1, ix.w); crease(ix.pts, 2, ix.w); nail(ix);
+    drawSegs(thumb, TW, 0, 3); crease(thumb, 2, TW); nail({ pts: [thumb[1], thumb[1], thumb[2], thumb[3]], w: TW, flex: [0, 0, 0] });
+    for (const f of fingers) { const b = f.pts[0]; circ(ctx, b.x - 1, b.y, f.w * 0.3); fs(ctx, rgba('#ffffff', 0.22)); }
+    ctx.restore(); return;
+  }
   if (!palmView) {
     if (wantBack) {
       if (H.thumb === 'wrap' || H.thumb === 'across' || H.thumb === 'pinch') { drawSegs(thumb, TW, 0, 3); }
@@ -175,14 +201,37 @@ function hand(ctx, x, y, ang, type, cast, side, layer) {
         const t2 = thumb[2], t3 = thumb[3]; for (const pass of [0, 1]) seg(t2, t3, TW * 0.92, pass); nail({ pts: [thumb[1], thumb[1], t2, t3], w: TW, flex: [0, 0, 0] });
       }
     }
+  } else if (H.flat) { // phone / book: palm behind, fingertips wrap over the far edge, thumb on the front face
+    if (wantBack) { palm(); for (const f of fingers) drawSegs(f.pts, f.w, 0, 2); }
+    if (wantFront) { for (const f of fingers) { drawSegs(f.pts, f.w, 2, 3); } drawSegs(thumb, TW, 1, 3); crease(thumb, 2, TW); nail({ pts: [thumb[1], thumb[1], thumb[2], thumb[3]], w: TW, flex: [0, 0, 0] }); }
   } else { // palm toward camera (cupping): palm first, fingers curl toward the viewer
     if (wantBack) { palm(); }
     if (wantFront) { for (const f of fingers) { drawSegs(f.pts, f.w, 0, 3); crease(f.pts, 1, f.w); crease(f.pts, 2, f.w); } drawSegs(thumb, TW, 0, 3); crease(thumb, 2, TW); }
   }
-  if (type === 'pen' && wantFront) { const T = thumb[3]; ctx.save(); ctx.translate(T.x, T.y); ctx.rotate(-0.9 * sd); rr(ctx, -6, -3.5, 46, 7, 3); fs(ctx, '#1e293b', '#0b1222', 2); rr(ctx, 30, -3.5, 10, 7, 2); fs(ctx, P.cyan, '#0b1222', 1.8); ctx.restore(); }
   ctx.restore();
 }
-const GRIP_TYPES = new Set(['hold', 'fist', 'pen']);
+// Pen geometry (hand space, projected): rests in the web space, passes the thumb-index pinch, nib beyond the tips.
+function penPoints(type, sd, ang) {
+  const { fingers, thumb3 } = handBones(type, sd, ang); const ix = fingers[0];
+  const W3 = { x: 5, y: 11.5 * sd, z: -5 }, Pt = { x: (ix.pts3[3].x + thumb3[3].x) / 2, y: (ix.pts3[3].y + thumb3[3].y) / 2, z: (ix.pts3[3].z + thumb3[3].z) / 2 };
+  const dv = { x: Pt.x - W3.x, y: Pt.y - W3.y, z: Pt.z - W3.z }, dl = Math.hypot(dv.x, dv.y, dv.z) || 1; const u = { x: dv.x / dl, y: dv.y / dl, z: dv.z / dl };
+  const at = k => proj({ x: Pt.x + u.x * k, y: Pt.y + u.y * k, z: Pt.z + u.z * k }, sd);
+  return { tail: at(-dl - 22), gripA: at(-5), nibB: at(9), tip: at(17) };
+}
+// Nib position in the caller's space for a hand drawn at (x, y, ang) — used to put the nib on the paper.
+function penNib(x, y, ang, side) { const sd = side < 0 ? -1 : 1; const t = penPoints('pen', sd, ang).tip; const c = Math.cos(ang), s = Math.sin(ang); return { x: x + (t.x * c - t.y * s) * HAND_S, y: y + (t.x * s + t.y * c) * HAND_S }; }
+// Pen in hand space: barrel from the tail to the grip section, rubber grip, metal cone, nib point.
+function penShape(ctx, tail, gripA, nibB, tip) {
+  const seg = (a, b, w, col, lw = 1.4, lc = '#0b1222') => { ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.strokeStyle = lc; ctx.lineWidth = w + lw * 2; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+  seg(tail, gripA, 3.9, '#1e3a8a'); // barrel (brand navy)
+  ctx.beginPath(); ctx.moveTo(lerp(tail.x, gripA.x, 0.05), lerp(tail.y, gripA.y, 0.05) - 1); ctx.lineTo(lerp(tail.x, gripA.x, 0.95), lerp(tail.y, gripA.y, 0.95) - 1); ctx.strokeStyle = rgba('#93c5fd', 0.55); ctx.lineWidth = 1.2; ctx.stroke();
+  seg(lerp2(tail, gripA, 0.02), lerp2(tail, gripA, 0.2), 4.2, '#22d3ee'); // cap / clip accent
+  seg(gripA, nibB, 3.8, '#334155');
+  ctx.beginPath(); const dx = tip.x - nibB.x, dy = tip.y - nibB.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d * 1.7, ny = dx / d * 1.7;
+  ctx.moveTo(nibB.x + nx, nibB.y + ny); ctx.lineTo(tip.x, tip.y); ctx.lineTo(nibB.x - nx, nibB.y - ny); ctx.closePath(); fs(ctx, '#cbd5e1', '#0b1222', 1);
+}
+function lerp2(a, b, k) { return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) }; }
+const GRIP_TYPES = new Set(['hold', 'fist', 'pen', 'flat']);
 
 // ---------- shoes: chunky blue sneaker, thick white sole, white toe cap / laces / side stripe ----------
 function shoe(ctx, Lg, o, back) {
@@ -263,7 +312,7 @@ function bodyPath(ctx) {
 }
 function torso(ctx, p, o, cast, swing, st, back) {
   const face = Math.sign(st) || 0, prof = clamp(Math.abs(st) * 1.25);
-  if (!back && prof > 0.35) { ctx.save(); ctx.globalAlpha = clamp((prof - 0.35) * 2.5); ell(ctx, -face * 64, -92, 34, 30, -face * 0.4); fs(ctx, o.topD, o.topLine, LW * 2); ell(ctx, -face * 62, -96, 18, 16, -face * 0.4); fs(ctx, rgba(o.topDD, 0.35)); ctx.restore(); }
+  if (!back && prof > 0.35) { const k = clamp((prof - 0.35) * 2.5); ell(ctx, -face * (44 + 20 * k), -92, 12 + 22 * k, 10 + 20 * k, -face * 0.4); fs(ctx, o.topD, o.topLine, LW * 2); ell(ctx, -face * (44 + 18 * k), -96, 6 + 12 * k, 5 + 11 * k, -face * 0.4); fs(ctx, rgba(o.topDD, 0.35)); }
   bodyPath(ctx); fs(ctx, o.top, o.topLine, LW * 2);
   ctx.save(); bodyPath(ctx); ctx.clip();
   const g = ctx.createLinearGradient(-64, 0, 64, 0); g.addColorStop(0, rgba(o.topL, 0.6)); g.addColorStop(0.42, rgba(o.topL, 0)); g.addColorStop(0.68, rgba(o.topD, 0)); g.addColorStop(1, rgba(o.topD, 0.75));
@@ -641,18 +690,35 @@ function headAcc(ctx, p, th, swing, back) {
   }
 }
 
-// ---------- neck: from the collar up under the chin, with the chin's cast shadow ----------
+// ---------- neck: short, tapered, follows the head ----------
+// Base sits inside the hood collar (wide, flows into the trapezius); top tucks under the jaw, slightly
+// behind the chin (the neck joins the skull behind the face), and bends with head tilt / lean so it never
+// reads as a rigid post. Chin casts a soft shadow; a faint sternocleidomastoid line on the near side.
 function neck(ctx, p, g, cast) {
-  const top = { x: g.head.x, y: g.head.y + 50 * g.B.headS }; // just above the chin line
-  const base = { x: g.neck.x, y: g.neck.y + 8 };
-  const ang = Math.atan2(top.x - base.x, -(top.y - base.y)), len = Math.hypot(top.x - base.x, top.y - base.y);
-  ctx.save(); ctx.translate(base.x, base.y); ctx.rotate(ang);
-  const w = 25; const path = () => { ctx.beginPath(); ctx.moveTo(-w / 2 - 1, 0); ctx.lineTo(-w / 2, -len); ctx.lineTo(w / 2, -len); ctx.lineTo(w / 2 + 1, 0); ctx.closePath(); };
-  path(); fs(ctx, cast.skin, cast.skinL, LW * 1.6); path(); ctx.fillStyle = cast.skin; ctx.fill();
+  const hs = g.B.headS, th = p.turn * 0.8, st = Math.sin(th);
+  const ha = p.lean + p.headTilt;
+  const rotH = (x, y) => ({ x: g.head.x + (x * Math.cos(ha) - y * Math.sin(ha)) * hs, y: g.head.y + (x * Math.sin(ha) + y * Math.cos(ha)) * hs });
+  const topC = rotH(-st * 14, 58), base = { x: g.neck.x + Math.sin(p.lean) * 4, y: g.neck.y + 6 };
+  const wT = 21 * (1 - 0.12 * Math.abs(st)), wB = 30 * (1 - 0.1 * Math.abs(st));
+  const dx = topC.x - base.x, dy = topC.y - base.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const TL = { x: topC.x - nx * wT / 2, y: topC.y - ny * wT / 2 }, TR = { x: topC.x + nx * wT / 2, y: topC.y + ny * wT / 2 };
+  const BL = { x: base.x - nx * wB / 2, y: base.y - ny * wB / 2 }, BR = { x: base.x + nx * wB / 2, y: base.y + ny * wB / 2 };
+  const mid = { x: (topC.x + base.x) / 2, y: (topC.y + base.y) / 2 };
+  const path = () => { // concave sides: a waisted, organic column
+    ctx.beginPath(); ctx.moveTo(BL.x, BL.y);
+    ctx.quadraticCurveTo(mid.x - nx * wT * 0.42, mid.y - ny * wT * 0.42, TL.x, TL.y);
+    ctx.quadraticCurveTo(topC.x - ny * 4, topC.y + nx * 4, TR.x, TR.y);
+    ctx.quadraticCurveTo(mid.x + nx * wT * 0.42, mid.y + ny * wT * 0.42, BR.x, BR.y);
+    ctx.closePath();
+  };
+  path(); fs(ctx, cast.skin, cast.skinL, LW * 1.4); path(); ctx.fillStyle = cast.skin; ctx.fill();
   ctx.save(); path(); ctx.clip();
-  const gs = ctx.createLinearGradient(0, -len, 0, 0); gs.addColorStop(0, rgba(mixC(cast.skinD, '#8a4a3a', 0.3), 0.95)); gs.addColorStop(0.45, rgba(cast.skinD, 0.35)); gs.addColorStop(1, rgba(cast.skinD, 0.15)); ctx.fillStyle = gs; ctx.fillRect(-w, -len, w * 2, len);
-  const gx = ctx.createLinearGradient(-w / 2, 0, w / 2, 0); gx.addColorStop(0, rgba('#ffffff', 0.12)); gx.addColorStop(0.6, rgba('#ffffff', 0)); gx.addColorStop(1, rgba(cast.skinD, 0.45)); ctx.fillStyle = gx; ctx.fillRect(-w, -len, w * 2, len);
-  ctx.restore();
+  const gs = ctx.createLinearGradient(topC.x, topC.y, base.x, base.y); gs.addColorStop(0, rgba(mixC(cast.skinD, '#8a4a3a', 0.35), 0.95)); gs.addColorStop(0.55, rgba(cast.skinD, 0.25)); gs.addColorStop(1, rgba(cast.skinD, 0.1));
+  ctx.fillStyle = gs; ctx.fillRect(Math.min(BL.x, TL.x) - 20, Math.min(TL.y, TR.y) - 10, 80, L + 30);
+  const sideK = -Math.sign(st || 1); // shade on the side turned away from the light
+  const gx = ctx.createLinearGradient(mid.x - nx * wB / 2 * sideK, mid.y - ny * wB / 2 * sideK, mid.x + nx * wB / 2 * sideK, mid.y + ny * wB / 2 * sideK); gx.addColorStop(0, rgba('#ffffff', 0.14)); gx.addColorStop(0.65, rgba('#ffffff', 0)); gx.addColorStop(1, rgba(cast.skinD, 0.5));
+  ctx.fillStyle = gx; ctx.fillRect(Math.min(BL.x, TL.x) - 20, Math.min(TL.y, TR.y) - 10, 80, L + 30);
+  ctx.beginPath(); ctx.moveTo(lerp(TL.x, BL.x, 0.15) + nx * 3, lerp(TL.y, BL.y, 0.15) + ny * 3); ctx.quadraticCurveTo(mid.x + nx * 1, mid.y + ny * 1, base.x + nx * 2, base.y + ny * 2 - 2); fs(ctx, null, rgba(cast.skinL, 0.28), 1.3);
   ctx.restore();
 }
 
@@ -675,13 +741,17 @@ function drawBody(ctx, p, g, swing, cast, extra) {
     const near = (k === 'L' ? -1 : 1) * Math.sign(g.st) < 0 ? 1 : 0;
     const ang = arm(ctx, A, o, prof > 0.45 && near && !back ? clamp((prof - 0.45) * 3) : 0);
     const prop = p.hold[k];
-    const htype = p.mic === k || p.horn === k ? 'hold' : armP.hand, hang = armP.handRot !== undefined ? armP.handRot : ang;
-    const layered = (prop || p.mic === k || p.horn === k) && GRIP_TYPES.has(htype);
-    if (layered) hand(ctx, hp.x, hp.y, hang, htype, cast, side * p.flip, 'back'); // fingertips behind the held object
-    if (prop) prop(ctx, hp.x, hp.y, ang, p);
+    const htype = p.mic === k || p.horn === k ? 'hold' : armP.hand, sdh = side * p.flip;
+    const holding = !!(prop || p.mic === k || p.horn === k);
+    // power grip: wrist in slight ulnar deviation (toward the little finger)
+    const hang = armP.handRot !== undefined ? armP.handRot : ang + (holding && (htype === 'hold' || htype === 'fist') ? -0.2 * (sdh < 0 ? -1 : 1) : 0);
+    const layered = holding && GRIP_TYPES.has(htype) && htype !== 'pen';
+    const grip = gripFrame(hp.x, hp.y, hang, htype, sdh);
+    if (layered) hand(ctx, hp.x, hp.y, hang, htype, cast, sdh, 'back'); // fingertips behind the held object
+    if (prop) prop(ctx, hp.x, hp.y, ang, p, grip);
     if (p.mic === k) extra.drawMic(ctx, hp, g.mouth, side);
     if (p.horn === k) extra.drawHorn(ctx, g.mouth, side, p.t, p.hornBlow !== undefined ? p.hornBlow : 1);
-    hand(ctx, hp.x, hp.y, hang, htype, cast, side * p.flip, layered ? 'front' : undefined);
+    hand(ctx, hp.x, hp.y, hang, htype, cast, sdh, layered ? 'front' : undefined);
     if (p.hold[k + 'front']) p.hold[k + 'front'](ctx, hp.x, hp.y, ang, p);
   };
   const isBehind = a => a[1].behind || (Math.abs(g.st) > 0.3 && g.arms[a[3]].z < 0 && !a[1].front && p.mic !== a[3]);
@@ -695,4 +765,4 @@ function drawBody(ctx, p, g, swing, cast, extra) {
   armList.filter(a => !isBehind(a) && !a[1].underHead).forEach(drawArm);
 }
 
-module.exports = { BUILD, CAST, OUTFIT, drawBody, drawHead, hand, handRig, handBones, logo, HAND_POSES };
+module.exports = { BUILD, CAST, OUTFIT, drawBody, drawHead, hand, handRig, handBones, gripFrame, penShape, penNib, logo, HAND_POSES, HAND_S };

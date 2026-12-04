@@ -782,6 +782,57 @@ function gait(dist, o = {}) {
   r.headTilt = -r.lean * 0.55 + Math.sin(4 * Math.PI * cyc) * 0.012;
   return r;
 }
+// ---------- biomechanical run cycle (v2, used by the chibi design set; gait() above stays for v1.2) ----------
+// Sources: Physiopedia "Running Biomechanics" (knee ~40° flexed at contact, ~125° at mid-swing; hip ~50° flexed at
+// strike, ~10° hyperextended after toe-off), UltraRunning (foot lands under / just ahead of the centre of mass,
+// lean from the ankles, loose 90° elbows, hands from hip height to just below the shoulder, no crossing the
+// midline), RunnersConnect (heel height and knee drive grow with speed), AnimSchool key poses
+// (contact > down > push > flight). Driven by distance so a planted foot never slides.
+function catmull(P, u, U) {
+  let i = 0; while (i < U.length - 2 && u > U[i + 1]) i++;
+  const t = clamp((u - U[i]) / ((U[i + 1] - U[i]) || 1)), t2 = t * t, t3 = t2 * t;
+  const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+  const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+  return { x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) };
+}
+function runParams(o = {}) {
+  const v = clamp(o.speed ?? 0.7); // 0 = easy jog .. 1 = sprint
+  const step = o.step || lerp(110, 160, v), duty = lerp(0.40, 0.32, v); // stance fraction per foot (< 0.5 => flight phase)
+  const D = 2 * step, stance = duty * D, aF = stance * 0.28, aB = stance - aF; // contact just ahead of the hips
+  return { v, step, duty, D, stance, aF, aB, Hh: lerp(52, 100, v), Hk: lerp(40, 72, v) };
+}
+function runCycle(dist, o = {}) {
+  const R = runParams(o), dir = o.dir || 1, { v, duty, D, aF, aB, Hh, Hk } = R;
+  const cyc = dist / D; const r = {};
+  // swing path of the ankle relative to the hip (y up = negative): toe-off -> heel recovery behind -> knee drive
+  // passing under the hip -> shin reaches forward -> descends onto the ground under the body
+  const SW = [{ x: -aB, y: 0 }, { x: -aB * 1.15 - 6, y: -Hh * 0.62 }, { x: -aB * 0.55, y: -Hh }, { x: aF * 1.6, y: -Hk }, { x: aF * 2.2, y: -24 }, { x: aF, y: 0 }];
+  const SU = [0, 0.18, 0.4, 0.66, 0.87, 1];
+  const SP = [-1.0, -1.25, -1.05, -0.45, 0.08, 0.05]; // foot pitch: plantarflexed after push-off, near flat at contact
+  for (const [k, off] of [['legL', 0], ['legR', 0.5]]) {
+    const u = (((cyc + off) % 1) + 1) % 1; let x, y = 0, pitch;
+    if (u < duty) { // stance: fixed on the ground while the body passes over (contact -> down -> push)
+      const s2 = u / duty; x = lerp(aF, -aB, s2);
+      pitch = s2 < 0.12 ? 0.05 * (1 - s2 / 0.12) : s2 > 0.45 ? -1.0 * Math.pow((s2 - 0.45) / 0.55, 1.4) : 0;
+    } else {
+      const w = (u - duty) / (1 - duty); const q = catmull(SW, w, SU); x = q.x; y = Math.min(0, q.y);
+      let j = 0; while (j < SU.length - 2 && w > SU[j + 1]) j++; pitch = lerp(SP[j], SP[j + 1], clamp((w - SU[j]) / (SU[j + 1] - SU[j])));
+    }
+    r[k] = { x: x * dir, y, pitch };
+  }
+  // arms opposite to the legs, elbows ~90°: forward hand just below the chest/chin, back hand by the hip pocket
+  const qR = Math.cos(2 * Math.PI * (cyc + 0.03)), qL = -qR;
+  const F = { x: lerp(50, 64, v), y: lerp(14, -4, v) }, Bk = { x: lerp(-16, -34, v), y: lerp(62, 56, v) };
+  const armT = q => { const k = (1 - Math.cos(Math.PI * (q + 1) / 2)) / 2; return { x: dir * lerp(Bk.x, F.x, k), y: lerp(Bk.y, F.y, k), hand: 'fist', z: 0 }; };
+  r.armL = armT(qL); r.armR = armT(qR);
+  r.crouch = lerp(6, 9, v) + lerp(4, 7, v) * Math.cos(4 * Math.PI * (cyc - duty / 2)); // lowest at mid-stance, highest in flight
+  r.lean = dir * (lerp(0.12, 0.3, v) + 0.015 * Math.sin(4 * Math.PI * cyc));   // lean from the ankles, chest up
+  r.headTilt = -r.lean * 0.6;                                                    // eyes level
+  r.phase = cyc - Math.floor(cyc);
+  return r;
+}
+// Named key poses for stills (left leg): contact, down (mid-stance), push (toe-off), flight (both feet off).
+function runKey(name, o = {}) { const R = runParams(o); const c = { contact: 0, down: R.duty / 2, push: R.duty * 0.95, flight: (R.duty + 0.5) / 2 }[name] ?? 0; return runCycle(c * R.D, o); }
 const walkPose = (dist, o = {}) => gait(dist, o);
 const runPose = (dist, o = {}) => gait(dist, Object.assign({ run: true }, o));
 
@@ -797,4 +848,4 @@ function merge(...objs) { const r = {}; for (const o of objs) if (o) for (const 
 
 // Set rig defaults for a project (e.g. the design kit uses the chibi v2 hero by default).
 function setDefaults(o) { Object.assign(DEF, o); }
-module.exports = { setDefaults, BUILD0, _geo: geo, GEST, gait, walkPose, runPose, drawChar, drawHeadAt, resolve, EXPR, CAST, OUTFIT, idle, STAND, merge, bulb, rainCloud, hand };
+module.exports = { setDefaults, BUILD0, _geo: geo, GEST, gait, walkPose, runPose, runCycle, runKey, runParams, drawChar, drawHeadAt, resolve, EXPR, CAST, OUTFIT, idle, STAND, merge, bulb, rainCloud, hand };

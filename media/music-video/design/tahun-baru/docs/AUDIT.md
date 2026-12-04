@@ -82,3 +82,16 @@ Dibandingkan berdampingan pada tinggi yang sama: `docs/img/perbandingan_referens
 | `gait_check` v1.2 / gait chibi (kaki menapak) | 0 / 0 ✓ |
 
 Keterbatasan: sudut pandang tangan tetap 3/4 dorsal (cup: sisi telapak). Untuk animasi, roll tangan per pose bisa ditambahkan nanti.
+
+# Audit v2.2 — Leher, genggaman, POV menulis, lari (4 Des 2026)
+
+| Cek | Hasil |
+|---|---|
+| Leher depan/samping/belakang | Lebih pendek 6 u, meruncing, ikut miring kepala ✓ |
+| Sparkler P1/P2/P3 | Gagang tembus kepalan, ujung menyala ke atas mengikuti sumbu genggaman ✓ |
+| HP/jurnal (00:02, 00:34, 01:07) | Grip `flat`: jari di belakang benda ✓ |
+| S1 POV menulis (`out/scenes/S1_menulis_resolusi.png`) | Hanya tangan + pena + buku. Tripod: telunjuk di atas, ibu jari di seberang, gagang lewat sela jari, ujung pena tepat di akhir tulisan ✓ |
+| Siklus lari speed 0,4 / 0,8 / 1,0 | Celah jangkauan 0,00, geser kaki 0,000 ✓. Fase melayang ada ✓ |
+| Regresi v1.2 (char/arm/gait/head) | Identik byte-per-byte ✓ · `gait_check` 0 ✓ |
+
+Keterbatasan: tangan POV hanya untuk sudut dari atas. Lengan saat lari masih pose kunci (belum ada overlap/follow-through).

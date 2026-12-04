@@ -6,6 +6,7 @@ const K = require('./kit');
 const { En, C, U, B, lit, silhouette, act, nightSky, burst, sparklerStick, heartFlame, journal, countdownScreen, logoScreen, sheetBg, card, wrap } = K;
 const { createCanvas, P, clamp, lerp, rgba, mixC, rr, ell, circ, fs: fsh, line, glow, text, tw, sparkle, starPath } = En;
 const { PANELS } = require('./bridge');
+const SC = require('./scenes');
 const CH = require(require('path').join(__dirname, '..', '..', '..', 'src', 'chibi'));
 const OUTDIR = path.join(__dirname, '..', 'out'); fs.mkdirSync(OUTDIR, { recursive: true });
 const save = (cv, name) => { const f = path.join(OUTDIR, name); fs.writeFileSync(f, cv.toBuffer('image/png')); console.log(f); };
@@ -47,7 +48,7 @@ function modelSheet() {
   // turnaround card
   const cx0 = 40, cy0 = 120, cw = 1190, ch = 700; rr(ctx, cx0, cy0, cw, ch, 18); const g = ctx.createLinearGradient(0, cy0, 0, cy0 + ch); g.addColorStop(0, '#eef3fb'); g.addColorStop(1, '#dbe5f4'); fsh(ctx, g, '#1f2b4d', 2);
   const s = 1.1, gy = cy0 + ch - 72;
-  const guides = [['puncak kepala', -420], ['garis mata', -302], ['dagu', -256], ['ujung hoodie', -134], ['lutut', -79], ['tanah', 0]];
+  const guides = [['puncak kepala', -414], ['garis mata', -296], ['dagu', -250], ['ujung hoodie', -134], ['lutut', -79], ['tanah', 0]];
   for (const [lab, yy] of guides) { const y = gy + yy * s; ctx.setLineDash([8, 8]); line(ctx, cx0 + 150, y, cx0 + cw - 20, y, rgba('#64748b', 0.45), 2); ctx.setLineDash([]); text(ctx, lab, cx0 + 140, y, { size: 15, font: 'PJS700', color: '#475569', align: 'right' }); }
   const views = [['DEPAN', { turn: 0 }], ['KIRI', { turn: -1.95 }], ['BELAKANG', { back: true }], ['KANAN', { turn: 1.95 }], ['RANGKA (RIG)', { turn: 0, rig: true }]];
   views.forEach(([lab, o], i) => {
@@ -123,7 +124,7 @@ function exprSheet() {
     const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); ctx.fillStyle = g; ctx.fillRect(bx, by, bwid, bh);
     if (id === 'awe' || id === 'wistful') { glow(ctx, bx + 40, by + 30, 90, '#ff5fa2', 0.5); glow(ctx, bx + 180, by + 20, 90, '#ffd54a', 0.45); }
     if (id === 'sincere') glow(ctx, bx + 107, by + bh + 10, 120, '#ffb44a', 0.6);
-    const hat = !!(extra.acc && extra.acc.partyHat); const s = hat ? 0.72 : 0.86, pose = Object.assign({ x: bx + bwid / 2, y: by + (hat ? 146 : 122) + 318 * s, s, t: 1.3, expr: id, blink: false, shadow: 0, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } }, extra);
+    const hat = !!(extra.acc && extra.acc.partyHat); const s = hat ? 0.72 : 0.86, pose = Object.assign({ x: bx + bwid / 2, y: by + (hat ? 146 : 122) + K.HEAD_Y * s, s, t: 1.3, expr: id, blink: false, shadow: 0, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } }, extra);
     const shifted = lights.map(L => L.r ? { r: [bx + L.r[0] * bwid / 460, by + L.r[1], L.r[2]], color: L.color, a: L.a } : L.lin ? { lin: [bx + L.lin[0] * bwid / 460, by + L.lin[1], bx + L.lin[2] * bwid / 460, by + L.lin[3]], color: L.color, a: L.a } : L);
     lit(ctx, W, H, c => { c.save(); rr(c, bx, by, bwid, bh, 10); c.clip(); act(c, pose); c.restore(); }, shifted);
     ctx.restore();
@@ -140,17 +141,17 @@ function exprSheet() {
 // ---------- 3. KEY POSE SHEET ----------
 const book = (lines) => (c, x, y) => journal(c, x + 62, y - 16, 0.62, { lines, rot: 0.04 });
 const POSES = [
-  ['00:02', 'Hitung mundur', '"Tiga, dua, satu"', 'Satu tangan tiga jari, tangan lain HP 23:59:57.', { expr: 'anticipate', acc: { partyHat: true }, armR: { x: 66, y: -92, hand: 'three' }, armL: { x: 44, y: 70, hand: 'hold' }, hold: { L: (c, x, y) => U.phone(c, x + 22, y - 30, 56, 104, 0.06, { screen: countdownScreen('23:59:57') }) }, look: [0.4, -0.2] }, ['#1b1640', '#3b1d5e']],
+  ['00:02', 'Hitung mundur', '"Tiga, dua, satu"', 'Satu tangan tiga jari, tangan lain HP 23:59:57.', { expr: 'anticipate', acc: { partyHat: true }, armR: { x: 66, y: -92, hand: 'three' }, armL: { x: 44, y: 70, hand: 'flat' }, hold: { L: (c, x, y) => U.phone(c, x + 22, y - 30, 56, 104, 0.06, { screen: countdownScreen('23:59:57') }) }, look: [0.4, -0.2] }, ['#1b1640', '#3b1d5e']],
   ['00:11', 'Selamat tahun baru!', '"Selamat tahun baruuu!"', 'Lompat, tiup terompet, tangan lain meninju udara.', { expr: { eye: 'happy', browY: -14, smile: 0.5, blush: 0.9 }, acc: { partyHat: true }, horn: 'R', jump: 70, squash: 0.06, armL: { x: -44, y: -78, hand: 'fist' }, legL: { x: -34, y: -18, pitch: -0.4 }, legR: { x: 30, y: -6, pitch: -0.3 } }, ['#3b1d5e', '#7a1e5a']],
-  ['00:34', 'Lembar baru', '"Lembar baru telah terbuka"', 'Membuka jurnal 2027 perlahan, menunduk tenang.', { expr: 'serene', look: [0, 0.8], headTilt: 0.1, armL: { x: 28, y: 64, hand: 'hold' }, armR: { x: -6, y: 66, hand: 'hold' }, hold: { L: book(0) } }, ['#ffe7c4', '#f7c99b']],
-  ['00:42', 'Menulis resolusi', '"Resolusi kau tulis…"', 'Jurnal di lengan kiri, pena menekan kertas; condong ke depan.', { expr: 'resolve', turn: 0.3, lean: 0.06, look: [0.3, 0.8], headTilt: 0.12, armL: { x: 30, y: 62, hand: 'hold' }, armR: { x: -4, y: 52, hand: 'pen' }, hold: { L: book(3) } }, ['#dbe7ff', '#a9c2f0']],
+  ['00:34', 'Lembar baru', '"Lembar baru telah terbuka"', 'Membuka jurnal 2027 perlahan, menunduk tenang.', { expr: 'serene', look: [0, 0.8], headTilt: 0.1, armL: { x: 28, y: 64, hand: 'flat' }, armR: { x: -6, y: 66, hand: 'flat' }, hold: { L: book(0) } }, ['#ffe7c4', '#f7c99b']],
+  ['00:42', 'Menulis resolusi', '"Resolusi kau tulis…"', 'POV: tangan menulis di jurnal 2027, pegangan pena tripod; hanya tangan, pena, dan buku.', { scene: 'writing' }, ['#3f2412', '#7a4a26']],
   ['00:46', 'Dilirik dunia', '"…saatnya kau dilirik dunia"', 'Di bawah sorot lampu: garuk kepala, senyum malu-bangga.', { expr: 'shyProud', look: [-0.9, 0.1], turn: 0.25, headTilt: 0.1, armR: C.GEST.scratch(1), armL: { x: -16, y: 96 } }, ['#2b1a3a', '#5b2a55']],
   ['00:50', 'Melawan angin', '"Perjalanan tidak selalu mudah"', 'Langkah berat, badan condong, lengan melindungi wajah.', Object.assign({ expr: 'tired', turn: 0.75, fx: { sweat: 1 }, swingAdd: -0.7 }, C.walkPose(18, { step: 54 }), { lean: 0.2, armR: { x: 66, y: -48, hand: 'fist' } }), ['#5b6b9a', '#2a3356']],
   ['00:57', 'Berhenti berharap', '"Jangan hanya menunggu keajaiban"', 'Tangan menangkup di dada menatap bintang jatuh… lalu sadar.', { expr: 'hopeful', look: [0.3, -1], headTilt: -0.08, armL: { x: 56, y: 34, hand: 'cup' }, armR: { x: -56, y: 34, hand: 'cup' } }, ['#0e3a4a', '#0b1e33']],
-  ['01:07', 'Semangat baru', '"Awali tahun baru…"', 'Lompat, HP Boosteryuk diangkat tinggi, kepal tangan.', { expr: 'grin', acc: { partyHat: true }, jump: 60, armR: { x: 34, y: -104, hand: 'hold' }, armL: C.GEST.pump(-1), hold: { R: (c, x, y) => U.phone(c, x + 4, y - 64, 60, 112, -0.1, { screen: logoScreen() }) }, legL: { x: -30, y: -20, pitch: -0.4 }, legR: { x: 34, y: -4 } }, ['#0b4a5a', '#06b6d4']],
+  ['01:07', 'Semangat baru', '"Awali tahun baru…"', 'Lompat, HP Boosteryuk diangkat tinggi, kepal tangan.', { expr: 'grin', acc: { partyHat: true }, jump: 60, armR: { x: 34, y: -104, hand: 'flat' }, armL: C.GEST.pump(-1), hold: { R: (c, x, y) => U.phone(c, x + 4, y - 64, 60, 112, -0.1, { screen: logoScreen() }) }, legL: { x: -30, y: -20, pitch: -0.4 }, legR: { x: 34, y: -4 } }, ['#0b4a5a', '#06b6d4']],
   ['01:31', 'Solusi hadir', '"Boosteryuk hadir sebagai solusi"', 'Telapak terbuka mempersilakan; tangan lain di pinggang.', { expr: 'smug', turn: 0.35, armR: { x: 108, y: -12, hand: 'open' }, armL: { x: 8, y: 82, hand: 'fist', elbowOut: 1.6 } }, ['#0f1730', '#1e3a5f']],
   ['01:55', 'Tumbuh bersama', '"…semua bisa tumbuh bersama"', 'Kedua lengan terbuka lebar menyambut.', { expr: 'happy', armL: { x: -104, y: -26, hand: 'open' }, armR: { x: 104, y: -26, hand: 'open' } }, ['#0b4a5a', '#123a6a']],
-  ['02:26', 'Tingkatkan performa', '"Tingkatkan performa akunmu"', 'Lari penuh: condong 9°, siku 90°, fase melayang.', Object.assign({ expr: 'fierce', turn: 0.85, swingAdd: 0.5 }, C.runPose(150)), ['#123a6a', '#06b6d4']],
+  ['02:26', 'Tingkatkan performa', '"Tingkatkan performa akunmu"', 'Lari: kaki mendarat di bawah badan, lutut terdorong, condong dari pergelangan kaki, siku 90°.', Object.assign({ expr: 'fierce', turn: 1.25, swingAdd: 0.5 }, C.runKey('push', { speed: 0.85 })), ['#123a6a', '#06b6d4']],
   ['02:46', 'Arah yang jelas', '"…bertumbuh dengan arah yang jelas"', 'Menunjuk cakrawala, tangan lain kepal; berdiri kokoh.', { expr: 'determined', turn: 0.4, armR: { x: 116, y: -50, hand: 'point' }, armL: { x: -22, y: 90, hand: 'fist' }, legL: { x: -34, y: 0 }, legR: { x: 36, y: 0 } }, ['#1e3a5f', '#ff9a3c']],
 ];
 function poseSheet() {
@@ -164,11 +165,18 @@ function poseSheet() {
     ctx.save(); rr(ctx, ix, iy, iw, ih, 10); ctx.clip();
     const g = ctx.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); ctx.fillStyle = g; ctx.fillRect(ix, iy, iw, ih);
     ctx.fillStyle = rgba('#000000', 0.18); ctx.fillRect(ix, iy + ih - 40, iw, 40);
+    if (pose.scene === 'writing') { // close-up shot instead of a full-body pose
+      const sc = createCanvas(1920, 1080), sx2 = sc.getContext('2d'); const { nib } = SC.writingPOV(sx2, 1920, 1080);
+      const k = ih / 640, cx2 = clamp(nib.x + 120, iw / k / 2, 1920 - iw / k / 2);
+      ctx.drawImage(sc, cx2 - iw / k / 2, 1080 / 2 - 320, iw / k, 640, ix, iy, iw, ih);
+      rr(ctx, ix + 8, iy + 8, 74, 26, 8); fsh(ctx, rgba('#0b1222', 0.75)); text(ctx, 'POV', ix + 45, iy + 21, { size: 14, font: 'PJS800', color: '#fde68a' });
+    } else {
     const s = pose.jump ? 0.5 : 0.56; const p = Object.assign({ x: ix + iw / 2 - 10, y: iy + ih - 30, s, t: 1.1, blink: false }, pose);
     act(ctx, p);
     // silhouette check
     const sx = ix + iw - 64, sy = iy + 8; rr(ctx, sx, sy, 56, 72, 6); fsh(ctx, '#f8fafc');
     silhouette(ctx, W, H, c => { c.save(); rr(c, sx, sy, 56, 72, 6); c.clip(); act(c, Object.assign({}, p, { x: sx + 28, y: sy + 66, s: 0.15, shadow: 0 })); c.restore(); });
+    }
     ctx.restore();
     text(ctx, tc, x + 14, y + 22, { size: 14, font: 'PJS800', color: P.cyan, align: 'left' });
     wrap(ctx, name, x + 14, y + 30, cw - 28, { size: 18, font: 'BG800', color: '#ffffff', lh: 20 });

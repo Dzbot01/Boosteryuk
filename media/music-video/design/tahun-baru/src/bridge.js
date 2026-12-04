@@ -19,8 +19,8 @@ const PANELS = [
       burst(ctx, 520, 270, 200, '#ff5fa2', 0.04, 3); burst(ctx, 1190, 210, 240, '#ffd54a', 0.0, 7); burst(ctx, 1640, 360, 160, '#5fe3ff', 0.08, 11); burst(ctx, 880, 420, 90, '#b18cff', 0.12, 5);
       skyline(ctx, 760); rooftop(ctx, W, H, { ledgeY: 880 });
       const pose = { x: 520, y: 842 + 110 * 1.35, s: 1.35, t: 1, turn: 0.45, expr: 'awe', look: [0.7, -1], headTilt: -0.1, acc: { partyHat: true }, shadow: 0, blink: false,
-        legL: { x: 30, y: -40, z: 46, pitch: -0.35, kneeUp: 0.9 }, legR: { x: 56, y: -52, z: 54, pitch: -0.2, kneeUp: 0.9 }, armL: { x: -40, y: 86, hand: 'open' }, armR: { x: 46, y: -14, hand: 'hold' },
-        hold: { R: (c, x, y) => sparklerStick(c, x, y, -1.15, 1, 1.3, 0.75) } };
+        legL: { x: 30, y: -40, z: 46, pitch: -0.35, kneeUp: 0.9 }, legR: { x: 56, y: -52, z: 54, pitch: -0.2, kneeUp: 0.9 }, armL: { x: -40, y: 86, hand: 'open' }, armR: { x: 46, y: -14, hand: 'hold', handRot: -2.1 },
+        hold: { R: K.heldSparkler(1, 1.3, 0.75) } };
       lit(ctx, W, H, c => act(c, pose), [{ fill: '#0b1030', a: 0.16 }, { r: [520, 270, 1000], color: '#ff5fa2', a: 0.38 }, { r: [1190, 210, 1100], color: '#ffd54a', a: 0.32 }, { r: [pose.x + 80, pose.y - 260, 320], color: '#ffd27a', a: 0.35 }]);
     } },
   { id: 'P2', tc: '02:03.5', shot: 'MCU · low angle', lyric: '…hanya sesaat', expr: 'awe > wistful',
@@ -29,8 +29,8 @@ const PANELS = [
       nightSky(ctx, 0, 0, W, H, { stars: 60 });
       bokeh(ctx, [[300, 260, 260, '#ff5fa2', 0.45], [1500, 220, 300, '#ffd54a', 0.4], [1720, 620, 220, '#5fe3ff', 0.35], [180, 760, 200, '#b18cff', 0.3], [1180, 120, 160, '#ff8a3d', 0.3]]);
       burst(ctx, 1500, 160, 260, '#ffd54a', 0.25, 9); burst(ctx, 330, 210, 220, '#ff5fa2', 0.3, 4);
-      const pose = Object.assign(C.resolve({}), { x: 900, y: 440 + 318 * 3.0, s: 3.0, t: 1.2, turn: 0.28, expr: ['awe', 'wistful', 0.35], look: [0.45, -1], headTilt: -0.1, acc: { partyHat: true }, blink: false,
-        armR: { x: 40, y: 10, hand: 'hold' }, armL: { x: -16, y: 96 }, hold: { R: (c, x, y) => sparklerStick(c, x, y, -1.2, 0.55, 2.2, 0.55) } });
+      const pose = Object.assign(C.resolve({}), { x: 900, y: 440 + K.HEAD_Y * 3.0, s: 3.0, t: 1.2, turn: 0.28, expr: ['awe', 'wistful', 0.35], look: [0.45, -1], headTilt: -0.1, acc: { partyHat: true }, blink: false,
+        armR: { x: 40, y: 10, hand: 'hold', handRot: -1.95 }, armL: { x: -16, y: 96 }, hold: { R: K.heldSparkler(0.55, 2.2, 0.55) } });
       lit(ctx, W, H, c => act(c, pose), [{ fill: '#0b1030', a: 0.14 }, { lin: [0, 0, 900, 700], color: '#ff5fa2', a: 0.36 }, { lin: [W, 0, 1000, 700], color: '#ffd54a', a: 0.32 }, { lin: [W, 500, 1250, 500], color: '#5fe3ff', a: 0.4 }]);
     } },
   { id: 'P3', tc: '02:05.0', shot: 'INSERT · CU tangan', lyric: '(sparkler padam)', expr: '—',
@@ -63,7 +63,7 @@ const PANELS = [
     draw(ctx) {
       nightSky(ctx, 0, 0, W, H, { moon: [300, 170], stars: 70, bot: '#272a55' });
       burst(ctx, 1300, 240, 260, '#ff5fa2', 0.97, 6); burst(ctx, 700, 160, 200, '#ffd54a', 0.99, 2);
-      const pose = { x: 800, y: 450 + 318 * 3.0, s: 3.0, t: 2, turn: -0.22, expr: 'tearSmile', fx: { tear: 0.62, tearSide: 1 }, look: [-0.25, 0.25], headTilt: 0.1, blink: false, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } };
+      const pose = { x: 800, y: 450 + K.HEAD_Y * 3.0, s: 3.0, t: 2, turn: -0.22, expr: 'tearSmile', fx: { tear: 0.62, tearSide: 1 }, look: [-0.25, 0.25], headTilt: 0.1, blink: false, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } };
       lit(ctx, W, H, c => act(c, pose), [{ fill: '#0b1838', a: 0.18 }, { lin: [0, 300, 900, 500], color: '#8fb6ff', a: 0.42 }, { lin: [W, 300, 1000, 400], color: '#ff7ab8', a: 0.22 }]);
       grade(ctx, '#0a1840', 0.12);
     } },
@@ -73,7 +73,7 @@ const PANELS = [
       nightSky(ctx, 0, 0, W, H, { stars: 50, bot: '#22264f' }); burst(ctx, 1500, 200, 230, '#ff5fa2', 0.99, 8);
       skyline(ctx, 820); rooftop(ctx, W, H, { ledgeY: 960, lightA: 0.35 });
       ctx.save(); ctx.globalAlpha = 0.25; for (let i = 0; i < 14; i++) { const y = 150 + i * 62, x = (i * 173) % W; line(ctx, x, y, x - 260, y + 18, '#c7d2fe', 3); } ctx.restore();
-      const pose = { x: 960, y: 330 + 318 * 2.5, s: 2.5, t: 3, turn: 0, expr: 'sincere', look: [0, 0.65], headTilt: 0.06, blink: false, swingAdd: -0.35,
+      const pose = { x: 960, y: 330 + K.HEAD_Y * 2.5, s: 2.5, t: 3, turn: 0, expr: 'sincere', look: [0, 0.65], headTilt: 0.06, blink: false, swingAdd: -0.35,
         armL: { x: 58, y: 62, hand: 'cup' }, armR: { x: -58, y: 62, hand: 'cup' } };
       const h = handsOf(pose); const fx = (h.L.x + h.R.x) / 2, fy = Math.min(h.L.y, h.R.y) - 40;
       lit(ctx, W, H, c => { act(c, pose); heartFlame(c, fx, fy, 1.35, 3); }, [{ fill: '#0b1030', a: 0.12 }, { r: [fx, fy - 40, 620], color: '#ffb44a', a: 0.26 }, { lin: [0, 0, 700, 400], color: '#7aa2ff', a: 0.22 }]);
@@ -109,7 +109,7 @@ const PANELS = [
       skyline(ctx, 780); ctx.fillStyle = '#121a33'; ctx.fillRect(-200, 900, W + 400, 400);
       lightDoor(ctx, 1640, 900, 230, 420, 0.42);
       B.hSpeed(ctx, 2, { a: 0.35, dir: 1, n: 26 });
-      const rp = C.runPose(38);
+      const rp = C.runKey('push', { speed: 0.9 });
       const pose = Object.assign({ x: 760, y: 930, s: 1.6, t: 6, turn: 0.8, expr: 'fierce', blink: false, swingAdd: 0.8 }, rp, { armR: { x: 118, y: -36, hand: 'reach', z: 30 } });
       lit(ctx, W, H, c => act(c, pose), [{ fill: '#0b1030', a: 0.22 }, { lin: [W, 500, 900, 500], color: '#ffcf6b', a: 0.6 }, { lin: [0, 300, 700, 500], color: '#3fe0ff', a: 0.35 }]);
       const r = mulberry32(9); for (let i = 0; i < 18; i++) { const x = 520 + r() * 300, y = 860 + r() * 60; ctx.globalAlpha = 0.6 + r() * 0.4; line(ctx, x, y, x - 30 - r() * 40, y + 4, '#ffcf6b', 3); } ctx.globalAlpha = 1;

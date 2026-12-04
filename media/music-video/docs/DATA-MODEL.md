@@ -99,3 +99,10 @@ erDiagram
 | DESIGN_SET, SHEET, SHEET_CELL, COLOR_BEAT | `design/tahun-baru/src/sheets.js` |
 | BRIDGE_PANEL | `design/tahun-baru/src/bridge.js` |
 | LIGHT (`lit()`) | `design/tahun-baru/src/kit.js` |
+
+## v2.2 — Lari & genggaman
+- `runParams({speed})` → `{ v, step, duty, D, stance, aF, aB, Hh, Hk }`: panjang langkah, porsi tapak per kaki, jarak satu siklus, panjang tapak, kaki depan/belakang pinggul, tinggi tumit, dan tinggi lutut.
+- `runCycle(dist, {speed, dir})` → objek pose (`legL`, `legR`, `armL`, `armR`, `lean`, `crouch`, `headTilt`, `phase`) untuk jarak tempuh `dist`.
+- `runKey('contact'|'down'|'push'|'flight', {speed})` → pose kunci.
+- Callback `hold`: `(ctx, x, y, ang, pose, grip)` dengan `grip = { x, y, axis }` (pusat benda dan sumbu genggaman, dalam ruang karakter).
+- `HAND_POSES` tipe genggam: `hold`, `fist`, `pen`, `flat`.

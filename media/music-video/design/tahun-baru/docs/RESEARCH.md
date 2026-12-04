@@ -37,6 +37,23 @@ Semua celah ini ditambahkan sebagai parameter baru (ADR-007).
 | Palet (k-means per area) | Hoodie `#03AAFC`/`#0177EE`/`#0230A5`; celana `#2F3D68`/`#222D50`/`#131B36`; rambut `#653731`/`#46211E`/`#8E5243`; kulit `#FADBBE`/`#F6C0A1` | Disesuaikan agar tetap terbaca di latar malam (lihat model sheet) |
 | Rig | Lembar referensi menampilkan kerangka 4 sisi sebagai gambar, bukan file rig | Kerangka IK yang sudah ada dipakai; lembar model menampilkan overlay rangka |
 
+## 5. Riset genggaman & lari (4 Des 2026, v2.2)
+| Topik | Temuan | Diterapkan |
+|---|---|---|
+| Tripod dinamis (menulis) | Pena dijepit bantalan distal telunjuk + ibu jari, bertumpu di sendi DIP sisi jari tengah; sela ibu jari–telunjuk harus terbuka dan membulat (USPTO 7128484/6908245). Pena bersandar di sela jari, gerakan dari ujung jari (Medbridge). Jari manis dan kelingking ditekuk ke telapak (NHS ABUHB). | `pen` di rig + `povHand` close-up: telunjuk di atas pena, ibu jari di sisi berlawanan, jari tengah di bawah, gagang keluar lewat sela jari |
+| Power grip (sparkler) | Jari membungkus benda, ibu jari menekan dari sisi berlawanan, pergelangan sedikit ekstensi dan deviasi ulnar | `hold` bertingkat + `gripFrame` + `heldSparkler` |
+| Sendi saat lari | Pinggul ±50° fleksi saat kaki menapak, ekstensi 10° setelah toe-off; lutut fleksi maksimum ±125° di pertengahan ayun; ada fase melayang ganda (Physiopedia) | Tumit naik tinggi saat recovery, lutut didorong ke depan, fase melayang 26–36% |
+| Bentuk lari | Kaki mendarat tepat di bawah atau sedikit di depan pusat gravitasi; siku ±90° rileks berayun dari bahu (UltraRunning). Condong dari pergelangan kaki, bukan pinggang (Road Runner Sports). Lengan tidak menyilang garis tengah. | `aF` = 28% tapak, `lean` dari pergelangan kaki, lengan F/Bk depan–belakang |
+| Pose kunci animasi lari | contact → down → push → flight | Strip `docs/img/run_cycle.png` |
+
+Sumber tambahan:
+- [Running Biomechanics (Physiopedia)](https://www.physio-pedia.com/Running_Biomechanics)
+- [Running form biomechanics and drills (UltraRunning)](https://ultrarunning.com/features/training-and-racing/running-form-biomechanics-and-drills/)
+- [Proper Running Form (Road Runner Sports)](https://www.roadrunnersports.com/blog/proper-running-form/)
+- [Identifying Pencil Grasp Style (Medbridge)](https://www.medbridge.com/blog/identifying-pencil-grasp-style-why-it-matters)
+- [Gripping aid, US 7128484 (USPTO)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7128484)
+- [Developing a tripod grasp (NHS Aneurin Bevan)](https://abuhb.nhs.wales/files/childrens-ot/school-based-occupation/developing-a-tripod-grasp-advice-pdf/)
+
 ## Sumber
 - [Principles of Acting for Animators and Actors (Acting Coach Scotland)](https://www.actingcoachscotland.co.uk/blog/principles-acting-animators-and-actors)
 - [Acting for Animators, Ed Hooks (Routledge)](https://www.routledge.com/Acting-for-Animators/Hooks/p/book/9781003289753)

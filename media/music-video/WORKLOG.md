@@ -88,3 +88,14 @@
 | 13:25 | Model sheet: overlay tulang jari di figur rangka + strip "Rangka jari" (sinar-X). P3 disusun ulang: kepalan menggenggam gagang sparkler, close-up 1,75×. |
 | 13:35 | Render ulang semua lembar + 8 key frame; regresi v1.2 identik, gait chibi celah tapak 0 |
 | 13:45 | Kanvas: gambar diganti + artboard "Logo B, rangka jari & leher"; dokumen ADR-009, model data, audit; commit & push |
+
+## 2026-12-04 (WIB) — v2.2: leher, genggaman, POV menulis, lari
+| Jam | Kegiatan |
+|---|---|
+| 13:45 | Permintaan: leher terlalu panjang/kaku, genggaman realistis, adegan menulis jadi POV tangan, lari dengan referensi yang benar |
+| 13:50 | Riset: tripod dinamis (USPTO, Medbridge, NHS), power grip, biomekanika lari (Physiopedia, UltraRunning, Road Runner Sports) |
+| 14:00 | Leher v2 (headDY −88, meruncing, ikut miring kepala); `HEAD_Y` 312 |
+| 14:15 | Genggaman: `hold` bertingkat + deviasi ulnar, `flat` (HP/buku), `pen` tripod; `gripFrame` dan sparkler mengikuti sumbu genggaman |
+| 14:35 | `scenes.writingPOV` + tangan close-up `povHand` (font Caveat); pose 00:42 diganti crop POV |
+| 14:55 | `runParams/runCycle/runKey`: langkah, porsi tapak, recovery tumit, lutut, condong dari pergelangan kaki; diterapkan di P8 & 02:26; strip `run_cycle.png` |
+| 15:10 | Render ulang semua; regresi v1.2 identik, gait_check 0, run_cycle 0/0; ADR-010, riset, audit; kanvas, commit & push |

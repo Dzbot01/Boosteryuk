@@ -5,7 +5,7 @@ const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
 
 const W = 1920, H = 1080, FPS = 30;
 const ROOT = path.join(__dirname, '..');
-for (const [f, n] of [['PJS-600', 'PJS600'], ['PJS-700', 'PJS700'], ['PJS-800', 'PJS800'], ['BG-800', 'BG800'], ['BG-700', 'BG700']]) {
+for (const [f, n] of [['PJS-600', 'PJS600'], ['PJS-700', 'PJS700'], ['PJS-800', 'PJS800'], ['BG-800', 'BG800'], ['BG-700', 'BG700'], ['CAV-500', 'CAV500'], ['CAV-700', 'CAV700']]) { // CAV = Caveat (handwriting, OFL)
   GlobalFonts.registerFromPath(path.join(ROOT, 'assets/fonts', f + '.ttf'), n);
 }
 const BEATS = require('../analysis/beats.json');
