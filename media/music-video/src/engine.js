@@ -192,11 +192,32 @@ function camera(ctx, { zoom = 1, x = W / 2, y = H / 2, rot = 0, shake = 0, t = 0
 const ASSETS = {};
 async function loadAssets() {
   if (!ASSETS.logo) ASSETS.logo = await loadImage(path.join(ROOT, 'assets', 'logo', 'boosteryuk-logo.png'));
+  // "B" circuit-trident mark (2026-12-04), trimmed to its bounds (470x353)
+  if (!ASSETS.mark) ASSETS.mark = await loadImage(path.join(ROOT, 'assets', 'logo', 'boosteryuk-mark-b-trim.png'));
   return ASSETS;
 }
 
+// "B" circuit-trident mark (assets/logo/boosteryuk-mark-b-trim.png, 470x353), centred at (x, y); size = width.
+// o.mono: single-colour version (e.g. white print on fabric); o.glow: soft halo colour.
+const _markCache = {};
+function markTinted(col, glowCol) {
+  const k = col + '|' + (glowCol || ''); if (_markCache[k]) return _markCache[k];
+  const img = ASSETS.mark; const pad = 40; const c = createCanvas(img.width + pad * 2, img.height + pad * 2), x = c.getContext('2d');
+  const t = createCanvas(img.width, img.height), tx = t.getContext('2d'); tx.drawImage(img, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = col; tx.fillRect(0, 0, img.width, img.height);
+  if (glowCol) { x.shadowColor = glowCol; x.shadowBlur = 26; }
+  x.drawImage(t, pad, pad); if (glowCol) { x.shadowBlur = 0; x.drawImage(t, pad, pad); }
+  return (_markCache[k] = { c, pad });
+}
+function mark(ctx, x, y, size, o = {}) {
+  const img = ASSETS.mark; if (!img) return;
+  const k = size / img.width, h = img.height * k;
+  ctx.save(); if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+  if (o.mono) { const m = markTinted(o.mono, o.glow); ctx.drawImage(m.c, x - size / 2 - m.pad * k, y - h / 2 - m.pad * k, m.c.width * k, m.c.height * k); }
+  else ctx.drawImage(img, x - size / 2, y - h / 2, size, h);
+  ctx.restore();
+}
 module.exports = {
-  ASSETS, loadAssets,
+  ASSETS, loadAssets, mark,
   W, H, FPS, P, BEATS, beats, BEAT_LEN, createCanvas,
   clamp, lerp, E, prog, K, mulberry32, hash, noise,
   beat, beatIdx, snapBeat, voc, rms,

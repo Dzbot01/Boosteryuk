@@ -77,3 +77,14 @@
 ### Keputusan penting
 - Referensi berupa gambar, bukan file rig, jadi karakter dibangun ulang secara prosedural di rangka IK yang sama (ADR-008).
 - Video v1.2 tetap memakai karakter lama; karakter v2 menjadi default hanya di `design/tahun-baru`.
+
+## 2026-12-04 (WIB) — v2.1: logo B, rangka jari, leher
+| Jam | Kegiatan |
+|---|---|
+| 12:51 | Permintaan: ganti logo Boosteryuk (kop + jaket) dengan logo B, tangan realistis dengan rangka jari, perbaiki leher |
+| 12:55 | Logo: aset trim 470×353, `En.mark()` (asli / satu warna + glow, di-cache). Kop lembar, layar HP, dan sablon hoodie (dada, punggung, lengan) diganti. |
+| 13:05 | Rangka tangan: telapak + 4 jari × 3 ruas + ibu jari, 12 pose tekukan, proyeksi 3/4 dorsal. Genggaman berlapis: properti disisipkan di antara jari dan telapak. Lembar uji 11 pose × 2 arah. |
+| 13:15 | Leher: kepala naik 10 unit, leher dengan bayangan dagu, kerah lebih tipis, kulit tampak di bukaan V; framing kit/bridge 308 → 318 |
+| 13:25 | Model sheet: overlay tulang jari di figur rangka + strip "Rangka jari" (sinar-X). P3 disusun ulang: kepalan menggenggam gagang sparkler, close-up 1,75×. |
+| 13:35 | Render ulang semua lembar + 8 key frame; regresi v1.2 identik, gait chibi celah tapak 0 |
+| 13:45 | Kanvas: gambar diganti + artboard "Logo B, rangka jari & leher"; dokumen ADR-009, model data, audit; commit & push |

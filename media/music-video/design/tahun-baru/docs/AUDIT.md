@@ -65,3 +65,20 @@ Dibandingkan berdampingan pada tinggi yang sama: `docs/img/perbandingan_referens
 ## 4. Keterbatasan
 - Hasilnya interpretasi vektor 2D dari referensi bergaya 3D: tekstur kain dan pencahayaan volumetrik disederhanakan.
 - Tampak samping memakai proyeksi wajah gaya chibi, bukan profil anatomis penuh.
+
+---
+
+# Audit v2.1 — Logo B, rangka jari, leher (4 Des 2026)
+
+| Cek | Hasil |
+|---|---|
+| Logo di kop 4 lembar + layar HP (props, pose 01:07) | Logo B asli (gradasi) ✓ |
+| Logo di hoodie (dada, punggung, lengan saat profil) | Putih + cahaya cyan, terbaca di biru ✓ (gradasi asli tidak terbaca di kain biru, jadi tidak dipakai) |
+| Tali hoodie | Dipendekkan agar tidak menimpa logo ✓ |
+| Tangan, 11 pose × 2 arah (`docs/img/rangka_tangan_pose.png`) | Ruas dan lipatan sendi terlihat, kuku pada jari lurus, buku jari pada kepalan ✓ |
+| Genggaman (sparkler P1/P2/P3, terompet, HP, jurnal, pena) | Ujung jari di belakang benda, telapak dan ibu jari di depan ✓ |
+| Leher depan/samping/belakang | Terlihat di antara dagu dan kerah, ada bayangan dagu ✓ |
+| Regresi v1.2 (char/arm/gait/head sheet) | Identik byte-per-byte ✓ |
+| `gait_check` v1.2 / gait chibi (kaki menapak) | 0 / 0 ✓ |
+
+Keterbatasan: sudut pandang tangan tetap 3/4 dorsal (cup: sisi telapak). Untuk animasi, roll tangan per pose bisa ditambahkan nanti.

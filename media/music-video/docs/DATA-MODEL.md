@@ -61,6 +61,21 @@ erDiagram
 - `BUILD0` (v1.2) dipakai bila cast tidak punya `build`. `chibi.BUILD`: pinggul −122, kepala ×0,8, kaki {1,3; 1,5; 1,8}, jarak kaki ±33 (×|cos(turn)|).
 - `ACTOR_POSE.back` (baru): menggambar tampak belakang. Untuk tampak samping cukup pakai `turn ±1,95`.
 
+## Rangka tangan & logo (ADR-009)
+
+```mermaid
+erDiagram
+    HAND ||--|| HAND_POSE : "pose"
+    HAND ||--|{ FINGER : "4 jari"
+    HAND ||--|| THUMB : "ibu jari"
+    FINGER ||--|{ PHALANX : "3 ruas"
+    HAND_POSE { string id PK "open|reach|fist|hold|pen|point|one|thumb|peace|three|ok|cup" float[][] flex "4 x [MCP, PIP, DIP] rad" float spread string thumb "rest|out|across|wrap|up|pinch" bool grip "properti di antara lapisan" bool palmView }
+    FINGER { string name "index|middle|ring|pinky" float knuckleY float[] lens "3 ruas" float width float splay }
+    THUMB { obj base "CMC" float[] lens "6.6, 5.4, 4.6" }
+    LOGO_MARK { string file "assets/logo/boosteryuk-mark-b-trim.png" int w "470" int h "353" string mono "warna sablon" string glow }
+```
+- Urutan gambar genggaman: `hand(back)` → properti → `hand(front)`.
+
 ## Aturan integritas
 - `SHOT.start` naik monoton; `SHOT.end = SHOT[i+1].start`; shot terakhir berakhir di `TIMELINE.duration`.
 - Σ(`f1 − f0`) = `TIMELINE.frames` (7012) — diverifikasi di AUDIT.

@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const En = require(path.join(ROOT, 'src', 'engine'));
 const C = require(path.join(ROOT, 'src', 'character'));
 C.setDefaults({ cast: 'chibi' }); // design set uses the chibi v2 hero (2026-12-04 reference)
-const HEAD_Y = 308; // feet -> head centre for the chibi build (was 288 for v1.2)
+const HEAD_Y = 318; // feet -> head centre for the chibi build (was 288 for v1.2)
 const U = require(path.join(ROOT, 'src', 'ui'));
 const B = require(path.join(ROOT, 'src', 'bg'));
 const { createCanvas, P, clamp, lerp, rgba, mixC, rr, ell, circ, fs, line, glow, text, tw, sparkle, starPath, heartPath, mulberry32 } = En;
@@ -129,19 +129,19 @@ function journal(ctx, x, y, s, o = {}) { // open journal held in front of the ch
   line(ctx, 0, -60, 0, 60, OUT, 3);
   ctx.restore();
 }
-function countdownScreen(t0) { return (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1222'); g.addColorStop(1, '#3b1d5e'); c.fillStyle = g; c.fillRect(0, 0, w, h); text(c, '31 DES 2026', w / 2, h * 0.28, { size: w * 0.1, color: '#cbd5e1', font: 'PJS800' }); text(c, t0, w / 2, h * 0.5, { size: w * 0.2, color: '#ffffff', font: 'BG800' }); U.logo(c, w / 2, h * 0.8, w * 0.12); }; }
-function logoScreen() { return (c, w, h) => { c.fillStyle = '#0b1222'; c.fillRect(0, 0, w, h); glow(c, w / 2, h / 2, w, P.cyan, 0.4); U.logo(c, w / 2, h * 0.45, w * 0.17); text(c, 'Pesan sekarang', w / 2, h * 0.72, { size: w * 0.08, color: P.cyan, font: 'PJS800' }); }; }
+function countdownScreen(t0) { return (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1222'); g.addColorStop(1, '#3b1d5e'); c.fillStyle = g; c.fillRect(0, 0, w, h); text(c, '31 DES 2026', w / 2, h * 0.28, { size: w * 0.1, color: '#cbd5e1', font: 'PJS800' }); text(c, t0, w / 2, h * 0.5, { size: w * 0.2, color: '#ffffff', font: 'BG800' }); U.mark(c, w / 2, h * 0.8, w * 0.42); }; }
+function logoScreen() { return (c, w, h) => { c.fillStyle = '#0b1222'; c.fillRect(0, 0, w, h); glow(c, w / 2, h / 2, w, P.cyan, 0.4); U.mark(c, w / 2, h * 0.4, w * 0.62); text(c, 'Boosteryuk', w / 2, h * 0.6, { size: w * 0.13, color: '#ffffff', font: 'BG800' }); text(c, 'Pesan sekarang', w / 2, h * 0.74, { size: w * 0.08, color: P.cyan, font: 'PJS800' }); }; }
 
 // ---------- sheet chrome ----------
 function sheetBg(ctx, W, H, title, sub, no) {
   const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1222'); g.addColorStop(1, '#141a3a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = rgba('#94a3b8', 0.08); for (let y = 0; y < H; y += 40) for (let x = 0; x < W; x += 40) ctx.fillRect(x, y, 2, 2);
   ctx.fillStyle = '#0a0f1f'; ctx.fillRect(0, 0, W, 96); line(ctx, 0, 96, W, 96, P.cyan, 3);
-  U.logo(ctx, 112, 48, 34);
+  U.mark(ctx, 104, 48, 100);
   text(ctx, title, 236, 40, { size: 34, font: 'BG800', color: '#ffffff', align: 'left' });
   text(ctx, sub, 236, 72, { size: 19, font: 'PJS600', color: '#94a3b8', align: 'left' });
   text(ctx, no, W - 36, 48, { size: 22, font: 'PJS800', color: P.cyan, align: 'right' });
-  text(ctx, 'Desain karakter · "Semangat Tahun Baru" · Boosteryuk · v2.0 · karakter baru · Des 2026', W - 36, H - 18, { size: 15, font: 'PJS600', color: '#64748b', align: 'right' });
+  text(ctx, 'Desain karakter · "Semangat Tahun Baru" · Boosteryuk · v2.1 · karakter baru · Des 2026', W - 36, H - 18, { size: 15, font: 'PJS600', color: '#64748b', align: 'right' });
 }
 function card(ctx, x, y, w, h, o = {}) { rr(ctx, x, y, w, h, o.r || 16); fs(ctx, o.fill || '#111a33', o.stroke || '#1f2b4d', 2); }
 function wrap(ctx, str, x, y, maxW, o = {}) { const size = o.size || 16, lh = o.lh || size * 1.3; const words = str.split(' '); let lineS = '', yy = y; ctx.save(); ctx.font = `${size}px ${o.font || 'PJS600'}`; for (const w of words) { const test = lineS ? lineS + ' ' + w : w; if (ctx.measureText(test).width > maxW && lineS) { text(ctx, lineS, x, yy, Object.assign({ align: 'left', base: 'top' }, o, { size })); lineS = w; yy += lh; } else lineS = test; } if (lineS) text(ctx, lineS, x, yy, Object.assign({ align: 'left', base: 'top' }, o, { size })); ctx.restore(); return yy + lh; }

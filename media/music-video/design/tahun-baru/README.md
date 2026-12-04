@@ -19,6 +19,9 @@ node ../../tests/chibi_sheet.js /tmp/chibi.png  # cek karakter v2: turnaround, r
 
 Key frame bridge: `out/bridge/P1.png` … `P8.png`.
 
+Rangka jari (v2.1):
+![Rangka tangan](docs/img/rangka_tangan_pose.png)
+
 Referensi vs hasil rig:
 ![Perbandingan](docs/img/perbandingan_referensi_vs_rig.png)
 
@@ -35,4 +38,4 @@ Referensi vs hasil rig:
 | `analysis/beats.json` | Tempo, beat, energi per detik (librosa) |
 | `docs/` | [Brief/PRD](docs/BRIEF.md) · [Riset](docs/RESEARCH.md) · [Audit](docs/AUDIT.md) |
 
-Keputusan arsitektur ada di [ADR-008](../../docs/ADR.md#adr-008--karakter-utama-v2-chibi-di-atas-rangka-ik-yang-sama) (karakter baru) dan [ADR-007](../../docs/ADR.md#adr-007--ekspresi-sinematik--kompositor-cahaya-desain-tahun-baru). Parameter baru tercatat di [model data](../../docs/DATA-MODEL.md).
+Keputusan arsitektur ada di [ADR-009](../../docs/ADR.md#adr-009--logo-b-rangka-jari-tangan-dan-leher-karakter-v21) (logo B, jari, leher), [ADR-008](../../docs/ADR.md#adr-008--karakter-utama-v2-chibi-di-atas-rangka-ik-yang-sama) (karakter baru) dan [ADR-007](../../docs/ADR.md#adr-007--ekspresi-sinematik--kompositor-cahaya-desain-tahun-baru). Parameter baru tercatat di [model data](../../docs/DATA-MODEL.md).

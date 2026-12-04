@@ -143,3 +143,23 @@
 - (+) Regresi v1.2 identik byte-per-byte (char/arm/gait/head sheet), `gait_check` tetap 0.
 - (−) Ini interpretasi vektor dari referensi 3D. Tampak samping memakai proyeksi wajah frontal (gaya chibi), bukan profil anatomis penuh.
 - (−) Saat fase ayun lari, jangkauan kaki chibi bisa terpotong 6–9 unit (kaki di udara). Untuk kaki yang menapak, celahnya tetap 0, jadi tidak ada kaki yang tergelincir.
+
+## ADR-009 — Logo B, rangka jari tangan, dan leher (karakter v2.1)
+**Status:** Diterima · 4 Des 2026
+
+**Konteks.** Pengguna mengganti logo Boosteryuk dengan tanda "B" berbentuk trisula sirkuit (`assets/logo/boosteryuk-mark-b.png`, gradasi cyan ke biru) untuk kop desain dan sablon jaket. Pengguna juga meminta tangan yang realistis: ada rangka jari, dan saat menggenggam tidak sekadar bulat. Terakhir, karakter terlihat tidak punya leher.
+
+**Keputusan.**
+1. **Logo.** Aset dimuat sekali di `engine.loadAssets` (`ASSETS.mark`, versi trim 470×353). `En.mark()` menggambar logo asli, atau versi satu warna dengan cahaya (`{mono, glow}`, di-cache per warna). Hoodie memakai logo putih dengan cahaya cyan, karena logo bergradasi biru tidak terbaca di kain biru. Ada fallback vektor bila aset belum dimuat. Kop lembar dan layar HP di kit desain memakai logo asli.
+2. **Rangka tangan** (`chibi.js`). Terdiri dari telapak, 4 jari × 3 ruas (proksimal/tengah/distal), dan ibu jari 3 ruas, dalam ruang 3D kecil (x = lengan bawah, y = buku jari, z = arah telapak). Diproyeksikan dengan tampilan 3/4 dorsal (roll 0,55 rad). `HAND_POSES` mengatur tekukan per sendi untuk 12 pose: open/rileks, reach, fist, hold, pen, point, one, thumb, peace, three, ok, cup.
+3. **Genggaman berlapis.** `hand(..., layer)` menggambar lapisan `back` (ruas tengah/distal yang menekuk + ibu jari yang membungkus) lalu `front` (telapak, ruas proksimal, buku jari, ujung ibu jari). `drawBody` menyisipkan properti (sparkler, mic, terompet, HP) di antara kedua lapisan, sehingga jari tampak membungkus benda. `handRig()` / `handBones()` menampilkan tulangnya di model sheet.
+4. **Leher.** `headDY` −84 → −94 (kepala naik 10 unit). Leher digambar di ruang karakter, dari pangkal leher sampai bawah dagu, dengan bayangan dagu. Kerah tudung lebih tipis (ry 18). Kulit leher tampak di bukaan V.
+
+**Alternatif yang ditolak.**
+- Menempel logo PNG bergradasi langsung di hoodie: tidak terlihat di kain biru.
+- Tangan sebagai sprite per pose: tidak bisa membungkus benda dengan sudut berbeda dan tidak bisa dianimasikan.
+
+**Konsekuensi.**
+- (+) Tangan bisa dianimasikan per sendi; genggaman realistis untuk semua properti.
+- (+) Render v1.2 tetap identik byte-per-byte (logo lama, karakter lama).
+- (−) Tangan selalu dilihat dari sudut 3/4 dorsal, kecuali `cup` yang dilihat dari sisi telapak. Sudut lain perlu parameter roll per pose.

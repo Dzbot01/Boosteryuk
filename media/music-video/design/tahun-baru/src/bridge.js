@@ -29,7 +29,7 @@ const PANELS = [
       nightSky(ctx, 0, 0, W, H, { stars: 60 });
       bokeh(ctx, [[300, 260, 260, '#ff5fa2', 0.45], [1500, 220, 300, '#ffd54a', 0.4], [1720, 620, 220, '#5fe3ff', 0.35], [180, 760, 200, '#b18cff', 0.3], [1180, 120, 160, '#ff8a3d', 0.3]]);
       burst(ctx, 1500, 160, 260, '#ffd54a', 0.25, 9); burst(ctx, 330, 210, 220, '#ff5fa2', 0.3, 4);
-      const pose = Object.assign(C.resolve({}), { x: 900, y: 440 + 308 * 3.0, s: 3.0, t: 1.2, turn: 0.28, expr: ['awe', 'wistful', 0.35], look: [0.45, -1], headTilt: -0.1, acc: { partyHat: true }, blink: false,
+      const pose = Object.assign(C.resolve({}), { x: 900, y: 440 + 318 * 3.0, s: 3.0, t: 1.2, turn: 0.28, expr: ['awe', 'wistful', 0.35], look: [0.45, -1], headTilt: -0.1, acc: { partyHat: true }, blink: false,
         armR: { x: 40, y: 10, hand: 'hold' }, armL: { x: -16, y: 96 }, hold: { R: (c, x, y) => sparklerStick(c, x, y, -1.2, 0.55, 2.2, 0.55) } });
       lit(ctx, W, H, c => act(c, pose), [{ fill: '#0b1030', a: 0.14 }, { lin: [0, 0, 900, 700], color: '#ff5fa2', a: 0.36 }, { lin: [W, 0, 1000, 700], color: '#ffd54a', a: 0.32 }, { lin: [W, 500, 1250, 500], color: '#5fe3ff', a: 0.4 }]);
     } },
@@ -39,14 +39,23 @@ const PANELS = [
       nightSky(ctx, 0, 0, W, H, { stars: 40, top: '#05081a', mid: '#0f1433', bot: '#1d2147' });
       burst(ctx, 500, 260, 220, '#ff5fa2', 0.92, 4); burst(ctx, 1400, 200, 260, '#ffd54a', 0.95, 9);
       bokeh(ctx, [[1500, 700, 240, '#5f7bff', 0.18], [300, 780, 200, '#ff8a3d', 0.12]]);
+      ctx.save(); ctx.translate(1150, 760); ctx.scale(1.75, 1.75); ctx.translate(-1190, -760); // insert close-up: push in on the hand
       const cast = C.CAST.chibi; ctx.save(); ctx.lineCap = 'round';
       line(ctx, W + 60, H + 160, 1200, 770, '#0a4fb0', 168); line(ctx, W + 60, H + 160, 1200, 770, '#1690f5', 146);
       line(ctx, W + 60, H + 160, 1200, 770, 'rgba(92,192,255,0.35)', 60);
       ctx.lineCap = 'butt'; line(ctx, 1290, 846, 1206, 774, '#0a4fb0', 152); line(ctx, 1290, 846, 1206, 774, '#1384ec', 136);
       for (const k of [0.25, 0.5, 0.75]) { const mx = 1290 + (1206 - 1290) * k, my = 846 + (774 - 846) * k; line(ctx, mx - 44, my + 52, mx + 44, my - 52, 'rgba(10,73,174,0.35)', 5); } ctx.lineCap = 'round';
-      ctx.translate(1110, 700); ctx.scale(6.4, 6.4); C.hand(ctx, 0, 0, Math.atan2(-140, -300), 'hold', cast, 1); ctx.restore();
-      sparklerStick(ctx, 1060, 690, -2.45, 0, 0, 3.2); glow(ctx, 1060 + Math.cos(-2.45) * 60 * 3.2, 690 + Math.sin(-2.45) * 60 * 3.2, 90, '#ff6a2a', 0.35);
-      const r = mulberry32(5); for (let i = 0; i < 6; i++) { const x = 760 + r() * 160, y = 420 + i * 70 + r() * 30; ctx.globalAlpha = 0.9 - i * 0.12; line(ctx, x, y, x - 4, y + 18, '#ffb347', 3); circ(ctx, x - 4, y + 20, 3); fs(ctx, '#fff3c4'); } ctx.globalAlpha = 1;
+      ctx.restore();
+      // real grip: fingertips behind the stick, palm + knuckles + thumb in front
+      const ha = Math.atan2(774 - 846, 1206 - 1290), HS = 6.2, hx = 1212, hy = 780; // wrist at the cuff end, along the sleeve
+      const fc = { x: hx + Math.cos(ha) * 14 * 0.88 * HS, y: hy + Math.sin(ha) * 14 * 0.88 * HS }; // centre of the fist
+      const sa = ha + Math.PI / 2 + 0.25; // stick crosses the fist, pointing up
+      const s0 = { x: fc.x - Math.cos(sa) * 70, y: fc.y - Math.sin(sa) * 70 };
+      ctx.save(); ctx.translate(hx, hy); ctx.scale(HS, HS); C.hand(ctx, 0, 0, ha, 'hold', cast, 1, 'back'); ctx.restore();
+      sparklerStick(ctx, s0.x, s0.y, sa, 0, 0, 3.2);
+      ctx.save(); ctx.translate(hx, hy); ctx.scale(HS, HS); C.hand(ctx, 0, 0, ha, 'hold', cast, 1, 'front'); ctx.restore();
+      glow(ctx, s0.x + Math.cos(sa) * 60 * 3.2, s0.y + Math.sin(sa) * 60 * 3.2, 90, '#ff6a2a', 0.35);
+      const r = mulberry32(5); for (let i = 0; i < 6; i++) { const x = s0.x + Math.cos(sa) * 192 - 40 + r() * 90, y = s0.y + Math.sin(sa) * 192 + 30 + i * 52 + r() * 24; ctx.globalAlpha = 0.9 - i * 0.12; line(ctx, x, y, x - 4, y + 18, '#ffb347', 3); circ(ctx, x - 4, y + 20, 3); fs(ctx, '#fff3c4'); } ctx.globalAlpha = 1; ctx.restore();
       grade(ctx, '#0a1840', 0.18);
     } },
   { id: 'P4', tc: '02:06.0', shot: 'MCU · 3/4', lyric: '(jeda — haru)', expr: 'tearSmile',
@@ -54,7 +63,7 @@ const PANELS = [
     draw(ctx) {
       nightSky(ctx, 0, 0, W, H, { moon: [300, 170], stars: 70, bot: '#272a55' });
       burst(ctx, 1300, 240, 260, '#ff5fa2', 0.97, 6); burst(ctx, 700, 160, 200, '#ffd54a', 0.99, 2);
-      const pose = { x: 800, y: 450 + 308 * 3.0, s: 3.0, t: 2, turn: -0.22, expr: 'tearSmile', fx: { tear: 0.62, tearSide: 1 }, look: [-0.25, 0.25], headTilt: 0.1, blink: false, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } };
+      const pose = { x: 800, y: 450 + 318 * 3.0, s: 3.0, t: 2, turn: -0.22, expr: 'tearSmile', fx: { tear: 0.62, tearSide: 1 }, look: [-0.25, 0.25], headTilt: 0.1, blink: false, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } };
       lit(ctx, W, H, c => act(c, pose), [{ fill: '#0b1838', a: 0.18 }, { lin: [0, 300, 900, 500], color: '#8fb6ff', a: 0.42 }, { lin: [W, 300, 1000, 400], color: '#ff7ab8', a: 0.22 }]);
       grade(ctx, '#0a1840', 0.12);
     } },
@@ -64,7 +73,7 @@ const PANELS = [
       nightSky(ctx, 0, 0, W, H, { stars: 50, bot: '#22264f' }); burst(ctx, 1500, 200, 230, '#ff5fa2', 0.99, 8);
       skyline(ctx, 820); rooftop(ctx, W, H, { ledgeY: 960, lightA: 0.35 });
       ctx.save(); ctx.globalAlpha = 0.25; for (let i = 0; i < 14; i++) { const y = 150 + i * 62, x = (i * 173) % W; line(ctx, x, y, x - 260, y + 18, '#c7d2fe', 3); } ctx.restore();
-      const pose = { x: 960, y: 330 + 308 * 2.5, s: 2.5, t: 3, turn: 0, expr: 'sincere', look: [0, 0.65], headTilt: 0.06, blink: false, swingAdd: -0.35,
+      const pose = { x: 960, y: 330 + 318 * 2.5, s: 2.5, t: 3, turn: 0, expr: 'sincere', look: [0, 0.65], headTilt: 0.06, blink: false, swingAdd: -0.35,
         armL: { x: 58, y: 62, hand: 'cup' }, armR: { x: -58, y: 62, hand: 'cup' } };
       const h = handsOf(pose); const fx = (h.L.x + h.R.x) / 2, fy = Math.min(h.L.y, h.R.y) - 40;
       lit(ctx, W, H, c => { act(c, pose); heartFlame(c, fx, fy, 1.35, 3); }, [{ fill: '#0b1030', a: 0.12 }, { r: [fx, fy - 40, 620], color: '#ffb44a', a: 0.26 }, { lin: [0, 0, 700, 400], color: '#7aa2ff', a: 0.22 }]);

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 2.0 · 4 Des 2026 (karakter baru) · 1.0 · 3 Des 2026 |
+| Versi | 2.1 · 4 Des 2026 (logo B, rangka jari, leher) · 2.0 · 4 Des 2026 (karakter baru) · 1.0 · 3 Des 2026 |
 | Lagu | `assets/semangat_tahun_baru.mp3` (3:07,2 · 136 BPM) + `assets/lirik_original.srt` |
 | Karakter | **v2 (4 Des 2026):** karakter baru dari lembar referensi pengguna (`ref/karakter_baru_ref.png`): chibi, rambut shaggy cokelat, mata besar cokelat, hoodie biru berlogo panah sirkuit, celana cargo navy, sneakers biru-putih. Versi 1.0 (3 Des) memakai karakter video v1.2. |
 | Cakupan | **Desain karakter saja.** Video belum dibuat atas permintaan pengguna (3 Des 2026). |
@@ -63,7 +63,7 @@ Bridge disusun dengan urutan **pikiran › emosi › aksi**. Ini mengikuti prins
 
 ## 6. Aturan konsistensi karakter
 - Siluet dan proporsi mengikuti referensi v2: ±2,6 kepala, kepala (puncak rambut–dagu) ±38% tinggi badan, ujung hoodie ±34% dari tanah, sepatu tebal setinggi ±8%.
-- Hoodie biru `#1690F5` dengan logo panah sirkuit (dada, punggung, lengan), tudung tebal di leher, tali putih. Celana cargo navy `#26315A` dengan kantong samping dan lipatan di ujung. Sneakers biru dengan sol, toe cap, dan tali putih.
+- Hoodie biru `#1690F5` dengan **logo B trisula sirkuit** (sablon putih bercahaya di dada, punggung, lengan; v2.1), tudung tebal di leher, tali putih. Celana cargo navy `#26315A` dengan kantong samping dan lipatan di ujung. Sneakers biru dengan sol, toe cap, dan tali putih.
 - Garis luar tipis berwarna (versi gelap dari tiap warna), bukan hitam tebal.
 - Topi pesta dan terompet hanya dipakai 00:00–01:30. Keduanya dilepas di bridge (02:01) sebagai simbol bahwa pesta telah selesai.
 - Garis luar tetap gelap di bawah cahaya berwarna. Cahaya hanya mengubah *fill*, bukan garis (lihat ADR-007).
@@ -77,6 +77,7 @@ Bridge disusun dengan urutan **pikiran › emosi › aksi**. Ini mengikuti prins
 - [x] Rig lama tidak rusak: `node tests/gait_check.js` menghasilkan slip 0 dan celah 0.
 - [x] Tidak ada video yang dirender.
 - [x] (v2) Turnaround depan/kiri/belakang/kanan dibandingkan berdampingan dengan referensi (`docs/img/perbandingan_referensi_vs_rig.png`).
+- [x] (v2.1) Logo B di kop, layar HP, dan hoodie; tangan berangka jari dengan genggaman yang membungkus benda; leher terlihat.
 - [x] (v2) Semua 16 ekspresi, 12 pose, storyboard, dan 8 key frame dirender ulang dengan karakter baru tanpa mengubah pose atau alur.
 
 ## 8. Di luar cakupan

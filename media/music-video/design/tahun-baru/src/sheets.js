@@ -6,6 +6,7 @@ const K = require('./kit');
 const { En, C, U, B, lit, silhouette, act, nightSky, burst, sparklerStick, heartFlame, journal, countdownScreen, logoScreen, sheetBg, card, wrap } = K;
 const { createCanvas, P, clamp, lerp, rgba, mixC, rr, ell, circ, fs: fsh, line, glow, text, tw, sparkle, starPath } = En;
 const { PANELS } = require('./bridge');
+const CH = require(require('path').join(__dirname, '..', '..', '..', 'src', 'chibi'));
 const OUTDIR = path.join(__dirname, '..', 'out'); fs.mkdirSync(OUTDIR, { recursive: true });
 const save = (cv, name) => { const f = path.join(OUTDIR, name); fs.writeFileSync(f, cv.toBuffer('image/png')); console.log(f); };
 
@@ -18,6 +19,25 @@ function drawRig(ctx, pose) {
   bone(g.hip, g.neck); bone(g.neck, g.head); bone(g.shL, g.shR); bone(g.hpL, g.hpR);
   ctx.beginPath(); ctx.arc(...Q(g.head), 58 * s, 0, 7); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.stroke(); ctx.setLineDash([]);
   for (const q of [g.head, g.neck, g.hip, g.shL, g.shR, g.hpL, g.hpR, ...['L', 'R'].flatMap(k => [g.arms[k].E, g.arms[k].H, g.legs[k].E, g.legs[k].H])]) { ctx.beginPath(); ctx.arc(...Q(q), 6, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5; ctx.stroke(); }
+  // finger bones at each wrist
+  for (const [k, armP, side] of [['L', p.armL, -1], ['R', p.armR, 1]]) { const A = g.arms[k]; const ang = Math.atan2(A.H.y - A.E.y, A.H.x - A.E.x); ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s * p.flip, s); CH.handRig(ctx, A.H.x, A.H.y, ang, armP.hand, side * p.flip, { w: 2.4 / s, r: 1.6 / s }); ctx.restore(); }
+}
+// hand skeleton strip: same rig, four grips, bones overlaid on the hand (x-ray view)
+function handStrip(ctx, x, y, w) {
+  const cast = C.CAST.chibi; const items = [['Rileks', 'open', 1.35], ['Genggam', 'hold', 0.25], ['Kepal', 'fist', 0.25], ['Tunjuk', 'point', 0.1]];
+  const cw = w / items.length;
+  items.forEach(([lab, t, ang], i) => {
+    const bx = x + i * cw + 6, cx = bx + cw / 2 - 30 - (t === 'open' ? -24 : 0) - (t === 'point' ? 12 : 0), cy = y + (t === 'open' ? 24 : 62), sc = 3.0;
+    rr(ctx, bx, y, cw - 12, 132, 10); fsh(ctx, '#111a33', '#1f2b4d', 1.5);
+    ctx.save(); rr(ctx, bx, y, cw - 12, 132, 10); ctx.clip();
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+    ctx.globalAlpha = 0.6;
+    if (t === 'hold') { C.hand(ctx, 0, 0, ang, t, cast, 1, 'back'); ctx.save(); ctx.globalAlpha = 1; ctx.rotate(ang); rr(ctx, 13, -40, 6, 80, 3); fsh(ctx, '#b45309', '#3a1d06', 1); ctx.restore(); C.hand(ctx, 0, 0, ang, t, cast, 1, 'front'); }
+    else C.hand(ctx, 0, 0, ang, t, cast, 1);
+    ctx.globalAlpha = 1; CH.handRig(ctx, 0, 0, ang, t, 1, { w: 0.9, r: 0.85, dark: '#1e293b', light: '#ffffff' });
+    ctx.restore(); ctx.restore();
+    text(ctx, lab, bx + (cw - 12) / 2, y + 148, { size: 15, font: 'PJS800', color: '#e2e8f0' });
+  });
 }
 
 // ---------- 1. MODEL SHEET ----------
@@ -27,7 +47,7 @@ function modelSheet() {
   // turnaround card
   const cx0 = 40, cy0 = 120, cw = 1190, ch = 700; rr(ctx, cx0, cy0, cw, ch, 18); const g = ctx.createLinearGradient(0, cy0, 0, cy0 + ch); g.addColorStop(0, '#eef3fb'); g.addColorStop(1, '#dbe5f4'); fsh(ctx, g, '#1f2b4d', 2);
   const s = 1.1, gy = cy0 + ch - 72;
-  const guides = [['puncak kepala', -410], ['garis mata', -292], ['dagu', -246], ['ujung hoodie', -134], ['lutut', -79], ['tanah', 0]];
+  const guides = [['puncak kepala', -420], ['garis mata', -302], ['dagu', -256], ['ujung hoodie', -134], ['lutut', -79], ['tanah', 0]];
   for (const [lab, yy] of guides) { const y = gy + yy * s; ctx.setLineDash([8, 8]); line(ctx, cx0 + 150, y, cx0 + cw - 20, y, rgba('#64748b', 0.45), 2); ctx.setLineDash([]); text(ctx, lab, cx0 + 140, y, { size: 15, font: 'PJS700', color: '#475569', align: 'right' }); }
   const views = [['DEPAN', { turn: 0 }], ['KIRI', { turn: -1.95 }], ['BELAKANG', { back: true }], ['KANAN', { turn: 1.95 }], ['RANGKA (RIG)', { turn: 0, rig: true }]];
   views.forEach(([lab, o], i) => {
@@ -37,18 +57,21 @@ function modelSheet() {
   });
   text(ctx, 'Chibi ±2,6 kepala · garis luar tipis berwarna (bukan hitam) · rambut shaggy cokelat bervolume · mata besar cokelat', cx0 + cw / 2, cy0 + 30, { size: 17, font: 'PJS700', color: '#334155' });
   // palette
-  const px = 1250, py = 120; card(ctx, px, py, 630, 380, { fill: '#0f1730' });
+  const px = 1250, py = 120; card(ctx, px, py, 630, 290, { fill: '#0f1730' });
   text(ctx, 'PALET WARNA', px + 24, py + 32, { size: 20, font: 'BG800', color: P.cyan, align: 'left' });
   const CC = C.CAST.chibi, CO = require(require('path').join(__dirname, '..', '..', '..', 'src', 'chibi')).OUTFIT;
-  const sw = [['Kulit', CC.skin], ['Kulit bayangan', CC.skinD], ['Rambut', CC.hair], ['Rambut kilau', CC.hairH], ['Iris mata', CC.iris], ['Hoodie', CO.top], ['Hoodie bayangan', CO.topD], ['Logo hoodie', CO.logoGlow], ['Celana cargo', CO.pants], ['Sepatu', CO.shoe], ['Sol & toe cap', CO.shoeW], ['Topi pesta', '#06b6d4'], ['Emas (kepercayaan)', '#ffb44a'], ['Cyan (kesempatan)', '#3fe0ff']];
-  sw.forEach(([n, c], i) => { const col = i % 2, row = Math.floor(i / 2); const x = px + 24 + col * 300, y = py + 62 + row * 44; rr(ctx, x, y, 40, 32, 8); fsh(ctx, c, '#ffffff', 1.5); text(ctx, n, x + 52, y + 10, { size: 16, font: 'PJS700', color: '#e2e8f0', align: 'left' }); text(ctx, c.toUpperCase(), x + 52, y + 27, { size: 13, font: 'PJS600', color: '#94a3b8', align: 'left' }); });
+  const sw = [['Kulit', CC.skin], ['Kulit bayangan', CC.skinD], ['Rambut', CC.hair], ['Rambut kilau', CC.hairH], ['Iris mata', CC.iris], ['Hoodie', CO.top], ['Hoodie bayangan', CO.topD], ['Logo hoodie', CO.logoGlow], ['Celana cargo', CO.pants], ['Sepatu', CO.shoe], ['Sol & toe cap', CO.shoeW], ['Topi pesta', '#06b6d4'], ['Emas · percaya', '#ffb44a'], ['Cyan · peluang', '#3fe0ff']];
+  sw.forEach(([n, c], i) => { const col = i % 3, row = Math.floor(i / 3); const x = px + 20 + col * 204, y = py + 56 + row * 44; rr(ctx, x, y, 40, 32, 8); fsh(ctx, c, '#ffffff', 1.5); text(ctx, n, x + 52, y + 10, { size: 16, font: 'PJS700', color: '#e2e8f0', align: 'left' }); text(ctx, c.toUpperCase(), x + 52, y + 27, { size: 13, font: 'PJS600', color: '#94a3b8', align: 'left' }); });
   // personality & rules
-  card(ctx, px, 515, 630, 305, { fill: '#0f1730' });
-  text(ctx, 'KEPRIBADIAN & ATURAN', px + 24, 547, { size: 20, font: 'BG800', color: P.cyan, align: 'left' });
-  let y = 570;
+  card(ctx, px, 424, 630, 396, { fill: '#0f1730' });
+  text(ctx, 'KEPRIBADIAN & ATURAN', px + 24, 456, { size: 20, font: 'BG800', color: P.cyan, align: 'left' });
+  let y = 478;
   y = wrap(ctx, 'Kreator muda yang optimis dan gigih, sedikit pemalu. Emosinya terbaca dari alis & mata dulu, baru mulut.', px + 24, y, 590, { size: 16, color: '#e2e8f0' }) + 6;
   y = wrap(ctx, 'Gestur khas: garuk belakang kepala saat malu · kepal tangan setinggi kepala saat bertekad · menangkup tangan saat tulus · siku selalu menekuk ke bawah/luar (IK anatomis).', px + 24, y, 590, { size: 15, color: '#cbd5e1' }) + 6;
   y = wrap(ctx, 'Kontinuitas cerita: topi pesta & terompet hanya dipakai 00:00–01:30. Topi dilepas di bridge 02:01 (pesta selesai, tujuan dimulai).', px + 24, y, 590, { size: 15, color: '#fde68a' });
+  text(ctx, 'RANGKA JARI', px + 24, 642, { size: 20, font: 'BG800', color: P.cyan, align: 'left' });
+  text(ctx, '4 jari × 3 ruas + ibu jari · jari membungkus benda saat menggenggam', px + 160, 643, { size: 14, font: 'PJS700', color: '#94a3b8', align: 'left' });
+  handStrip(ctx, px + 10, 664, 610);
   // props row
   const props = [
     ['Topi pesta', c => C.drawHeadAt(c, 0, 22, 0.5, -0.06, { expr: 'euphoria', acc: { partyHat: true }, t: 1, blink: false })],
@@ -100,7 +123,7 @@ function exprSheet() {
     const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, bgc[0]); g.addColorStop(1, bgc[1]); ctx.fillStyle = g; ctx.fillRect(bx, by, bwid, bh);
     if (id === 'awe' || id === 'wistful') { glow(ctx, bx + 40, by + 30, 90, '#ff5fa2', 0.5); glow(ctx, bx + 180, by + 20, 90, '#ffd54a', 0.45); }
     if (id === 'sincere') glow(ctx, bx + 107, by + bh + 10, 120, '#ffb44a', 0.6);
-    const hat = !!(extra.acc && extra.acc.partyHat); const s = hat ? 0.72 : 0.86, pose = Object.assign({ x: bx + bwid / 2, y: by + (hat ? 146 : 122) + 308 * s, s, t: 1.3, expr: id, blink: false, shadow: 0, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } }, extra);
+    const hat = !!(extra.acc && extra.acc.partyHat); const s = hat ? 0.72 : 0.86, pose = Object.assign({ x: bx + bwid / 2, y: by + (hat ? 146 : 122) + 318 * s, s, t: 1.3, expr: id, blink: false, shadow: 0, armL: { x: -16, y: 96 }, armR: { x: 16, y: 96 } }, extra);
     const shifted = lights.map(L => L.r ? { r: [bx + L.r[0] * bwid / 460, by + L.r[1], L.r[2]], color: L.color, a: L.a } : L.lin ? { lin: [bx + L.lin[0] * bwid / 460, by + L.lin[1], bx + L.lin[2] * bwid / 460, by + L.lin[3]], color: L.color, a: L.a } : L);
     lit(ctx, W, H, c => { c.save(); rr(c, bx, by, bwid, bh, 10); c.clip(); act(c, pose); c.restore(); }, shifted);
     ctx.restore();
