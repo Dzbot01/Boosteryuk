@@ -192,3 +192,44 @@
 - (+) Lari terbaca benar di tiap kecepatan. Uji `tests/run_cycle.js` memberi celah jangkauan 0 dan geser 0 pada kecepatan 0,4, 0,8, dan 1,0.
 - (+) Render v1.2 tetap identik.
 - (−) `povHand` khusus untuk sudut dari atas. Sudut lain perlu bentuk sendiri.
+
+## ADR-011 — Video penuh "Semangat Tahun Baru": pemeran NPC, pustaka animasi, pipeline render
+**Status:** Diterima · 4 Des 2026
+
+**Konteks.** Pengguna meminta animasi penuh lagu "Semangat Tahun Baru" (3:07) yang lebih dramatis, tidak kaku, dan punya karakter lain/NPC.
+
+**Keputusan.**
+1. **NPC dari rig yang sama.** `chibi.js` mendapat parameter cast:
+   - `hairStyle`: shaggy (tokoh utama), short, buzz, long, ponytail, hijab.
+   - `outfitC`: warna pakaian, dengan `noLogo`.
+   - Aksesori: `peci`, `cap` (topi terbalik), `glasses`.
+   - Tokoh utama tetap memakai cabang lama, jadi semua render desain dan v1.2 tidak berubah.
+   - Pemeran didefinisikan di `design/tahun-baru/video/cast.js`: 8 bernama + 18 kerumunan dari seed tetap.
+2. **Pustaka animasi** (`video/lib.js`):
+   - Jam beat lagu ini (beats.json + RMS per frame).
+   - `PK()`: keyframe pose parsial dengan ekspresi yang dicampur.
+   - `dance()`: 7 gerak yang terkunci ke beat.
+   - `life()`: napas, geser berat, dan kedip per tokoh.
+   - `actor()`: pose tertinggal 0,07 s untuk follow-through.
+   - `cam()`: dolly/zoom/roll/handheld/kick.
+   - Overlay: grade, flash, whip, letterbox, light leak, partikel.
+3. **Set** (`video/sets.js`):
+   - Malam + kembang api terjadwal per beat.
+   - Rooftop pesta, festival jalan (ruko, lampion, gerobak terompet), meja kamar malam, panggung festival.
+   - Fajar, ruang digital, kafe, puncak menara, tangga bercahaya.
+   - Siluet kerumunan yang bergoyang di beat.
+4. **Pipeline sama dengan v1.2:**
+   - Satu file H.264 per shot (ukuran, fps, dan encoder identik), concat `-c copy`, lalu mux audio `-c:v copy`.
+   - Nama sementara `.part.mp4` diganti setelah ffmpeg selesai.
+   - 2 worker.
+   - Cut di perubahan lirik, di-snap ke beat.
+5. **Bridge P1–P8** dianimasikan dari key frame desain (pose dan cahaya yang sama), ditambah gerak: sparkler meredup, topi dilepas, hati tumbuh, jam berputar, kerumunan berlari, teman menyusul.
+
+**Alternatif yang ditolak.**
+- Sprite NPC terpisah: tidak konsisten dengan gaya dan tidak bisa berdansa atau berekspresi.
+- Cut di setiap beat: terasa mekanis. Gerak tetap mengikuti beat, tetapi cut hanya di perubahan lirik.
+
+**Konsekuensi.**
+- (+) Satu rig untuk semua tokoh; mudah menambah NPC.
+- (+) Revisi satu shot cukup dengan `make.js --only i`.
+- (−) Wajah NPC memakai bentuk wajah tokoh utama; variasi datang dari rambut, hijab, kulit, pakaian, dan aksesori.

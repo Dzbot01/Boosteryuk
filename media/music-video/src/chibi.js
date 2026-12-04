@@ -53,6 +53,7 @@ function ptOn(A, B, k) { return { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k) }; 
 
 // ---------- hoodie print: the "B" circuit-trident mark, white with a soft cyan glow ----------
 function logo(ctx, x, y, s, o, a = 1) {
+  if (o.noLogo) return;
   if (ASSETS.mark) { mark(ctx, x, y, 40 * s, { mono: o.logo, glow: o.logoGlow, alpha: a }); return; }
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha *= a; // vector fallback of the same mark
   ctx.strokeStyle = o.logo; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'miter';
@@ -615,14 +616,14 @@ function drawHead(ctx, p, cast, swing, blinkAmt) {
   const prof = clamp(Math.abs(Math.sin(th)) * 1.2);
   const HR = HEAD_R - 6 * prof, fcx = Math.sin(th) * 12;
   const fx = phi => HR * Math.sin(phi + th) + fcx * 0.25, fz = phi => Math.cos(phi + th);
-  const drawEar = (side, bx) => { const ex = (bx || 70) * Math.sin(side * 1.57 + th); ell(ctx, ex, 26, 13, 17); fs(ctx, cast.skin, cast.skinL, LW * 1.5); ell(ctx, ex + side * 1.5, 27, 6, 9); fs(ctx, rgba(cast.skinD, 0.9)); };
+  const drawEar = (side, bx) => { if (cast.hairStyle === 'hijab') return; const ex = (bx || 70) * Math.sin(side * 1.57 + th); ell(ctx, ex, 26, 13, 17); fs(ctx, cast.skin, cast.skinL, LW * 1.5); ell(ctx, ex + side * 1.5, 27, 6, 9); fs(ctx, rgba(cast.skinD, 0.9)); };
   if (back) {
     for (const side of [-1, 1]) drawEar(side, 74);
-    hairBackView(ctx, cast);
+    if (cast.hairStyle && cast.hairStyle !== 'shaggy') altHair(ctx, cast, th, swing, 'backview', t); else hairBackView(ctx, cast);
     headAcc(ctx, p, th, swing, true);
     return;
   }
-  hairBack(ctx, cast, th);
+  if (cast.hairStyle && cast.hairStyle !== 'shaggy') altHair(ctx, cast, th, swing, 'back', t); else hairBack(ctx, cast, th);
   const earBehind = [], earFront = [];
   for (const side of [-1, 1]) { const z = fz(side * 1.57); (z > 0.22 ? earFront : earBehind).push(side); }
   earBehind.forEach(s => drawEar(s));
@@ -643,7 +644,7 @@ function drawHead(ctx, p, cast, swing, blinkAmt) {
   for (const side of [-1, 1]) { const phi = side * 0.47, z = fz(phi); if (z > 0.05) eye(ctx, inFace(fx(phi), 20, 20.5 * (0.42 + 0.58 * z) * 0.7), 20, side, z, E, p.look, bk, cast, t); }
   { const nx = inFace(fx(0) * 1.02, 45, 5), z = fz(0); ell(ctx, nx + 1, 45, 4 * (0.5 + 0.5 * z), 3); fs(ctx, rgba(cast.skinL, 0.45)); circ(ctx, nx - 1, 43, 1.4); fs(ctx, rgba('#ffffff', 0.7)); }
   { const z = fz(0), mw = 15 * E.mW * (0.5 + 0.5 * z); mouth(ctx, inFace(fx(0) * 0.95, 58, mw + 4), 58, z, E, cast); }
-  hairFront(ctx, cast, th, swing);
+  if (cast.hairStyle && cast.hairStyle !== 'shaggy') altHair(ctx, cast, th, swing, 'front', t); else hairFront(ctx, cast, th, swing);
   for (const side of [-1, 1]) {
     const phi = side * 0.5, z = fz(phi); if (z < 0.08) continue;
     const bx = fx(phi), by = -12 + E.browY * 0.9; const L = 16 * (0.45 + 0.55 * z);
@@ -671,8 +672,86 @@ function drawHead(ctx, p, cast, swing, blinkAmt) {
   }
   if (fx2.sweat) { const ph = (t * 0.8) % 1; ctx.save(); ctx.translate(fx(1.0) + 22, -30 + ph * 24); ctx.globalAlpha = fx2.sweat * (1 - ph * 0.6); ctx.beginPath(); ctx.moveTo(0, -15); ctx.quadraticCurveTo(11, 4, 0, 9); ctx.quadraticCurveTo(-11, 4, 0, -15); fs(ctx, '#bae6fd', '#38bdf8', 2.4); ctx.restore(); }
 }
+
+// ---------- NPC hair styles (v3: supporting cast). The hero keeps the shaggy cut above. ----------
+// Head space: face ellipse centre (fcx, 6), rx 69, ry 71, chin y 77; skull top ~ y -66.
+function altHair(ctx, cast, th, swing, part, t = 0) {
+  const st = Math.sin(th), fcx = st * 12, cx = -st * 10, HS = cast.hairStyle, LWh = LW * 1.8;
+  const H = cast.hair, HD = cast.hairD, HL = cast.hairL, HH = cast.hairH;
+  const cap = (rx, ry, y0 = -6, bottom = 40) => { ctx.beginPath(); ctx.ellipse(cx, y0, rx, ry, 0, Math.PI, Math.PI * 2); ctx.lineTo(cx + rx, bottom); ctx.quadraticCurveTo(cx, bottom + 20, cx - rx, bottom); ctx.closePath(); };
+  const shine = (y) => { ctx.save(); ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.ellipse(cx - 18 - st * 10, y, 34, 9, -0.25, Math.PI * 1.1, Math.PI * 1.9); fs(ctx, null, HH, 5); ctx.restore(); };
+  if (HS === 'hijab') {
+    const c1 = cast.hijab || '#f9a8d4', c2 = cast.hijabD || mixC(c1, '#7a2950', 0.35), cl = cast.hijabL || mixC(c1, '#4a1030', 0.6);
+    if (part === 'back' || part === 'backview') { // dome + drape over the shoulders (behind the face)
+      ctx.beginPath(); ctx.moveTo(cx - 88, -4); ctx.ellipse(cx, -6, 88, 92, 0, Math.PI, Math.PI * 2); ctx.bezierCurveTo(cx + 96, 60, cx + 124, 120, cx + 132, 178);
+      ctx.quadraticCurveTo(cx + 40 * Math.sin(swing), 196, cx - 132, 178); ctx.bezierCurveTo(cx - 124, 120, cx - 96, 60, cx - 88, -4); ctx.closePath(); fs(ctx, c1, cl, LWh);
+      ctx.save(); ctx.clip(); const g = ctx.createLinearGradient(0, -100, 0, 190); g.addColorStop(0, rgba('#ffffff', 0.18)); g.addColorStop(0.6, rgba(c2, 0.15)); g.addColorStop(1, rgba(c2, 0.55)); ctx.fillStyle = g; ctx.fillRect(-160, -110, 320, 320);
+      for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + k * 70, 70); ctx.quadraticCurveTo(cx + k * 100, 120, cx + k * 96, 176); fs(ctx, null, rgba(c2, 0.6), 3); }
+      ctx.restore();
+      if (part === 'backview') { ctx.beginPath(); ctx.moveTo(cx, -96); ctx.quadraticCurveTo(cx + 8, 40, cx - 4, 170); fs(ctx, null, rgba(c2, 0.5), 3); }
+      return;
+    }
+    // front: band framing the face (forehead + temples), folded edge under the chin
+    ctx.beginPath(); ctx.ellipse(fcx, 2, 86, 90, 0, Math.PI * 0.98, Math.PI * 2.02); ctx.ellipse(fcx, 10, 70, 60, 0, Math.PI * 2.02, Math.PI * 0.98, true); ctx.closePath(); fs(ctx, c1, cl, LWh);
+    ctx.save(); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(fcx, 10, 74, 64, 0, Math.PI * 1.05, Math.PI * 1.95); fs(ctx, null, c2, 4); ctx.restore();
+    for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(fcx + k * 72, 10); ctx.quadraticCurveTo(fcx + k * 78, 56, fcx + k * 50, 84); ctx.quadraticCurveTo(fcx + k * 86, 70, fcx + k * 88, 8); ctx.closePath(); fs(ctx, c1, cl, LW * 1.4); }
+    ctx.beginPath(); ctx.moveTo(fcx - 50, 84); ctx.quadraticCurveTo(fcx, 104, fcx + 50, 84); ctx.quadraticCurveTo(fcx, 96, fcx - 50, 84); fs(ctx, c2, cl, LW);
+    if (cast.hijabPin) { circ(ctx, fcx + 46, 84, 5); fs(ctx, cast.hijabPin, cl, 1.4); }
+    return;
+  }
+  if (part === 'back' || part === 'backview') {
+    if (HS === 'long') { // long straight hair falling behind the shoulders
+      const sw = swing * 10;
+      ctx.beginPath(); ctx.moveTo(cx - 84, -10); ctx.ellipse(cx, -10, 84, 86, 0, Math.PI, Math.PI * 2);
+      ctx.bezierCurveTo(cx + 94, 50, cx + 94 + sw, 100, cx + 84 + sw, 126); ctx.quadraticCurveTo(cx + sw, 112, cx - 84 + sw, 126); ctx.bezierCurveTo(cx - 94 + sw, 100, cx - 94, 50, cx - 84, -10); ctx.closePath();
+      fs(ctx, HD, HL, LWh); ctx.save(); ctx.clip(); for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(cx + i * 16, -60); ctx.quadraticCurveTo(cx + i * 22 + sw * 0.6, 60, cx + i * 20 + sw, 124); fs(ctx, null, rgba(i % 2 ? H : HH, 0.35), 3); } ctx.restore();
+    } else if (HS === 'ponytail') {
+      cap(84, 84, -8, part === 'backview' ? 60 : 30); fs(ctx, HD, HL, LWh);
+      const sw = swing * 0.6 + Math.sin(t * 5) * 0.08, ox = cx + (part === 'backview' ? 0 : 66 - st * 30), oy = part === 'backview' ? -50 : -56;
+      ctx.save(); ctx.translate(ox, oy); ctx.rotate((part === 'backview' ? 0 : -0.35) + sw);
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.bezierCurveTo(-46, 40, -30, 120, 6, 150); ctx.bezierCurveTo(30, 110, 34, 40, 14, 0); ctx.closePath(); fs(ctx, H, HL, LWh);
+      ctx.beginPath(); ctx.moveTo(-4, 20); ctx.quadraticCurveTo(-10, 80, 4, 136); fs(ctx, null, rgba(HH, 0.6), 3);
+      rr(ctx, -16, -8, 32, 14, 6); fs(ctx, cast.tie || '#f472b6', HL, LW); ctx.restore();
+    } else { // short / buzz / neat: hugs the skull
+      cap(HS === 'buzz' ? 76 : 80, HS === 'buzz' ? 76 : 82, -6, part === 'backview' ? 56 : 30); fs(ctx, HS === 'buzz' ? H : HD, HL, LWh);
+      if (HS === 'buzz') { ctx.save(); cap(76, 76, -6, 30); ctx.clip(); ctx.globalAlpha = 0.25; for (let i = 0; i < 40; i++) { const a = Math.PI + (i / 40) * Math.PI, r = 60 + (i % 3) * 6; circ(ctx, cx + Math.cos(a) * r, -6 + Math.sin(a) * r, 1.6); fs(ctx, HL); } ctx.restore(); }
+    }
+    if (part === 'backview') shine(-60);
+    return;
+  }
+  // front pieces (drawn over the forehead)
+  if (HS === 'buzz') { ctx.beginPath(); ctx.ellipse(cx, -6, 76, 76, 0, Math.PI * 1.04, Math.PI * 1.96); ctx.quadraticCurveTo(fcx + 40, -40, fcx, -44); ctx.quadraticCurveTo(fcx - 40, -40, cx - 74, -20); ctx.closePath(); fs(ctx, H, HL, LWh); shine(-52); return; }
+  if (HS === 'short') { // neat side-swept fringe
+    ctx.beginPath(); ctx.ellipse(cx, -6, 80, 82, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.lineTo(cx + 78, 10);
+    ctx.quadraticCurveTo(fcx + 56, -22, fcx + 30, -26); ctx.quadraticCurveTo(fcx - 10, -14 + swing * 4, fcx - 52, -6); ctx.quadraticCurveTo(fcx - 66, -2, cx - 80, 14); ctx.closePath(); fs(ctx, H, HL, LWh);
+    ctx.beginPath(); ctx.moveTo(fcx + 30, -62); ctx.quadraticCurveTo(fcx - 4, -40, fcx - 40, -14); fs(ctx, null, rgba(HD, 0.7), 2.6); shine(-56); return;
+  }
+  // long / ponytail: soft curtain bangs with a centre part
+  ctx.beginPath(); ctx.ellipse(cx, -8, 84, 86, 0, Math.PI * 1.0, Math.PI * 2.0); ctx.lineTo(cx + 84, 30);
+  ctx.quadraticCurveTo(fcx + 62, -10, fcx + 26, -30 + swing * 3); ctx.quadraticCurveTo(fcx + 6, -40, fcx + 2, -54); ctx.quadraticCurveTo(fcx - 4, -40, fcx - 26, -30 - swing * 3); ctx.quadraticCurveTo(fcx - 62, -10, cx - 84, 30); ctx.closePath(); fs(ctx, H, HL, LWh);
+  for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(fcx + k * 10, -50); ctx.quadraticCurveTo(fcx + k * 50, -30, fcx + k * 70, 20); fs(ctx, null, rgba(HD, 0.6), 2.4); }
+  shine(-58);
+}
 function headAcc(ctx, p, th, swing, back) {
   const acc = p.acc; const OUTL = '#3a2a40';
+  const st0 = Math.sin(th);
+  if (acc.peci) { // black peci (songkok), sits level on the crown
+    ctx.save(); ctx.translate(-st0 * 8, -50); rr(ctx, -62, -40, 124, 44, 10); fs(ctx, acc.peci === true ? '#1b1b22' : acc.peci, OUTL, LW * 1.6);
+    ctx.globalAlpha = 0.35; line(ctx, -60, -30, 58, -30, '#ffffff', 2); ctx.restore();
+  }
+  if (acc.cap) { // baseball cap worn backwards
+    const col = acc.cap === true ? '#ef4444' : acc.cap;
+    ctx.save(); ctx.translate(-st0 * 8, -40);
+    ctx.beginPath(); ctx.ellipse(0, 0, 82, 64, 0, Math.PI, Math.PI * 2); ctx.closePath(); fs(ctx, col, OUTL, LW * 1.8);
+    if (!back) { rr(ctx, -30, -10, 60, 12, 6); fs(ctx, mixC(col, '#000000', 0.25), OUTL, LW); }
+    ell(ctx, st0 * 60 + (back ? 0 : 0), back ? -2 : -66, back ? 70 : 20, back ? 14 : 8); fs(ctx, mixC(col, '#000000', 0.2), OUTL, LW);
+    circ(ctx, 0, -64, 6); fs(ctx, mixC(col, '#ffffff', 0.3), OUTL, LW); ctx.restore();
+  }
+  if (acc.glasses && !back) {
+    const col = acc.glasses === true ? '#1f2937' : acc.glasses;
+    for (const side of [-1, 1]) { const ph = side * 0.47, z = Math.cos(ph + th); if (z < 0.05) continue; const x = (HEAD_R) * Math.sin(ph + th) + st0 * 3; rr(ctx, x - 22 * (0.5 + 0.5 * z), 2, 44 * (0.5 + 0.5 * z), 34, 12); fs(ctx, rgba('#bfe3ff', 0.18), col, 3.4); }
+    const xl = HEAD_R * Math.sin(-0.47 + th) + 22, xr = HEAD_R * Math.sin(0.47 + th) - 22; line(ctx, xl, 12, xr, 12, col, 3);
+  }
   if (acc.partyHat) {
     const cx = -Math.sin(th) * 6 + (back ? -14 : 20), tilt = (back ? -0.28 : 0.28) + swing * 0.2;
     ctx.save(); ctx.translate(cx, -110); ctx.rotate(tilt);
@@ -724,7 +803,7 @@ function neck(ctx, p, g, cast) {
 
 // ---------- full body (called from character.drawChar inside the character transform) ----------
 function drawBody(ctx, p, g, swing, cast, extra) {
-  const o = OUTFIT; const back = !!p.back; const prof = clamp(Math.abs(g.st) * 1.25);
+  const o = cast.outfitC ? Object.assign({}, OUTFIT, cast.outfitC) : OUTFIT; const back = !!p.back; const prof = clamp(Math.abs(g.st) * 1.25);
   if (!p.hideLegs) {
     const order = ['L', 'R'].sort((a, b) => g.legs[a].z - g.legs[b].z);
     for (const k of order) {

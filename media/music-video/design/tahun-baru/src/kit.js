@@ -48,9 +48,9 @@ function nightSky(ctx, x, y, w, h, o = {}) {
 }
 function skyline(ctx, y0, o = {}) { B.city(ctx, 0, { y0, tod: 0.96, layers: 2, lights: o.lights ?? 0.9 }); }
 // Firework burst. age 0 = peak, 1 = gone (sparks fall & fade, smoke remains)
-function burst(ctx, x, y, R, col, age = 0, seed = 1) {
+function burst(ctx, x, y, R, col, age = 0, seed = 1, smoke = true) {
   const r = mulberry32(seed); const a = clamp(1 - age * 1.25);
-  if (age > 0.15) for (let i = 0; i < 7; i++) { const ang = r() * 6.28, d = R * (0.2 + r() * 0.6); ctx.globalAlpha = 0.25 * clamp(age * 1.6) * (1 - clamp((age - 0.85) * 4)); circ(ctx, x + Math.cos(ang) * d, y + Math.sin(ang) * d + age * 40, R * (0.25 + age * 0.25) * (0.6 + r() * 0.6)); fs(ctx, '#8a8fb0'); }
+  if (smoke && age > 0.15) for (let i = 0; i < 7; i++) { const ang = r() * 6.28, d = R * (0.2 + r() * 0.6); ctx.globalAlpha = 0.25 * clamp(age * 1.6) * (1 - clamp((age - 0.85) * 4)); circ(ctx, x + Math.cos(ang) * d, y + Math.sin(ang) * d + age * 40, R * (0.25 + age * 0.25) * (0.6 + r() * 0.6)); fs(ctx, '#8a8fb0'); }
   ctx.globalAlpha = 1;
   if (a <= 0) return;
   glow(ctx, x, y, R * 1.6, col, 0.45 * a);

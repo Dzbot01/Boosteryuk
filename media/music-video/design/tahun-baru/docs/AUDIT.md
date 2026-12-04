@@ -95,3 +95,19 @@ Keterbatasan: sudut pandang tangan tetap 3/4 dorsal (cup: sisi telapak). Untuk a
 | Regresi v1.2 (char/arm/gait/head) | Identik byte-per-byte ✓ · `gait_check` 0 ✓ |
 
 Keterbatasan: tangan POV hanya untuk sudut dari atas. Lengan saat lari masih pose kunci (belum ada overlap/follow-through).
+
+# Audit v3.0 — Video penuh (4 Des 2026)
+
+| Cek | Hasil |
+|---|---|
+| Durasi / format | 3:07,2 · 1920×1080 · 30 fps · H.264 + AAC 192 kbps · 129 MB ✓ |
+| Shot | 59 shot, cut di perubahan lirik, di-snap ke beat ±0,12 s ✓ |
+| Subtitle | 45 cue lirik bersih ("Boosteryuk"), dibakar kecil di bawah-tengah + SRT ✓ |
+| Contact sheet tiap shot (`docs/img/video_contact_*.png`) | Diperiksa dan diperbaiki: kepala tertutup jurnal/laptop (panel meja ditambah, `hideLegs`), siluet terlalu rendah, jejak sparkler di luar jangkauan, panel kreator terlalu kecil, ikon "✕" tidak ada di font (diganti garis), topi masih menempel setelah dilepas, kembang api siang berasap kotor (opsi `smoke:false`) ✓ |
+| Memori render | `getImageData` di @napi-rs/canvas bocor ~8 MB/frame (render pertama di-OOM-kill). Diganti `canvas.data()`, memori stabil ±100 MB ✓ |
+| Regresi | Render v1.2 (char/arm/gait/head) identik byte-per-byte, `gait_check` 0, model sheet desain identik ✓ |
+
+Keterbatasan:
+- Wajah NPC memakai bentuk wajah tokoh utama.
+- Kembang api siang tanpa asap.
+- Video tidak di-commit ke GitHub (129 MB, di atas batas 100 MB per file). Sumbernya di-commit dan bisa dirender ulang dengan `node video/make.js`.

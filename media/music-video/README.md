@@ -46,6 +46,12 @@ Praproduksi lagu kedua (desain saja, belum video). Sejak 4 Des 2026 memakai **ka
 ![Lembar ekspresi Semangat Tahun Baru](design/tahun-baru/out/02_expression_sheet.png)
 ![Storyboard bridge](design/tahun-baru/out/04_storyboard_bridge.png)
 
+## Video penuh — "Semangat Tahun Baru" (v3.0, Des 2026)
+Animasi 3:07 dengan tokoh utama v2.2 + 8 NPC bernama + kerumunan, 59 shot. Build: `cd design/tahun-baru && node video/make.js --workers 2`. Lihat [VIDEO.md](design/tahun-baru/docs/VIDEO.md) · [ADR-011](docs/ADR.md).
+
+![Contact sheet video 1](design/tahun-baru/docs/img/video_contact_1.png)
+![Pemeran NPC](design/tahun-baru/docs/img/pemeran_npc.png)
+
 ## Cuplikan
 ![Ekspresi karakter](docs/img/character_expressions.jpg)
 ![Pose lengan anatomis (IK)](docs/img/arm_poses_ik.jpg)

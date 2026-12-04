@@ -6,3 +6,6 @@ out/concat.txt
 out/render.log
 *.part.mp4
 __pycache__/
+design/tahun-baru/out/video/shots/
+design/tahun-baru/out/video/*.mp4
+design/tahun-baru/out/video/concat.txt

@@ -99,3 +99,14 @@
 | 14:35 | `scenes.writingPOV` + tangan close-up `povHand` (font Caveat); pose 00:42 diganti crop POV |
 | 14:55 | `runParams/runCycle/runKey`: langkah, porsi tapak, recovery tumit, lutut, condong dari pergelangan kaki; diterapkan di P8 & 02:26; strip `run_cycle.png` |
 | 15:10 | Render ulang semua; regresi v1.2 identik, gait_check 0, run_cycle 0/0; ADR-010, riset, audit; kanvas, commit & push |
+
+## 2026-12-04 (WIB) — v3.0: video penuh "Semangat Tahun Baru"
+| Jam | Kegiatan |
+|---|---|
+| 16:09 | Permintaan: animasi penuh, lebih dramatis, tidak kaku, ada NPC |
+| 16:15 | Riset: 12 prinsip animasi (antisipasi, follow-through, arcs, secondary action); editing video musik ("cut on changes, move on beats", chorus melebar, motif berulang) |
+| 16:25 | Pemeran NPC: 5 gaya rambut + hijab, aksesori peci/topi/kacamata, warna pakaian; 8 NPC bernama + 18 kerumunan |
+| 16:40 | `video/lib.js` (beat, keyframe pose, dansa, life, kamera, overlay), `sets.js` (10 set), timeline/render/make/preview/subs |
+| 17:00 | 59 shot di `shots_a/b/c.js`; preview per shot; ±12 perbaikan framing |
+| 17:30 | Render penuh: OOM karena `getImageData` bocor, diganti `canvas.data()`. Render ulang shot yang hilang, lalu mux audio. |
+| 17:40 | Verifikasi (durasi, frame, sampel frame), regresi, VIDEO.md, ADR-011, audit, commit & push |
